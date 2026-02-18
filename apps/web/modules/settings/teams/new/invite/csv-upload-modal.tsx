@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import React, { useRef, useState } from "react";
+import React, { Suspense, useRef, useState } from "react";
 
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { Button } from "@calcom/ui/components/button";
@@ -43,7 +43,7 @@ type CSVUploadModalProps = {
   onClose: () => void;
 };
 
-export const CSVUploadModal = ({ isOpen, onClose }: CSVUploadModalProps) => {
+const CSVUploadModalInner = ({ isOpen, onClose }: CSVUploadModalProps) => {
   const { t } = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -259,5 +259,13 @@ export const CSVUploadModal = ({ isOpen, onClose }: CSVUploadModalProps) => {
         </div>
       </DialogContent>
     </Dialog>
+  );
+};
+
+export const CSVUploadModal = (props: CSVUploadModalProps) => {
+  return (
+    <Suspense>
+      <CSVUploadModalInner {...props} />
+    </Suspense>
   );
 };

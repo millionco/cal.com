@@ -1,6 +1,6 @@
 "use client";
 
-import { noop } from "lodash";
+import noop from "lodash/noop";
 import { Controller, useForm } from "react-hook-form";
 
 import { TimezoneSelect } from "@calcom/web/modules/timezone/components/TimezoneSelect";

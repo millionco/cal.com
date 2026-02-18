@@ -24,7 +24,7 @@ import { useRouterQuery } from "@calcom/lib/hooks/useRouterQuery";
 import { localStorage } from "@calcom/lib/webstorage";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { useCallback, useEffect, useMemo } from "react";
+import { Suspense, useCallback, useEffect, useMemo } from "react";
 import { shallow } from "zustand/shallow";
 import { Booker as BookerComponent } from "./Booker";
 
@@ -265,7 +265,9 @@ const BookerWebWrapperComponent = (props: BookerWebWrapperAtomProps): JSX.Elemen
 export const BookerWebWrapper = (props: BookerWebWrapperAtomProps) => {
   return (
     <BookerStoreProvider>
-      <BookerWebWrapperComponent {...props} />
+      <Suspense>
+        <BookerWebWrapperComponent {...props} />
+      </Suspense>
     </BookerStoreProvider>
   );
 };

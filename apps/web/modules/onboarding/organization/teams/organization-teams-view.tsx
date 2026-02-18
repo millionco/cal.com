@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter, useSearchParams } from "next/navigation";
 import posthog from "posthog-js";
+import { Suspense } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { z } from "zod";
 
@@ -27,7 +28,7 @@ type FormValues = {
   teams: { name: string }[];
 };
 
-export const OrganizationTeamsView = ({ userEmail }: OrganizationTeamsViewProps) => {
+const OrganizationTeamsViewInner = ({ userEmail }: OrganizationTeamsViewProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { t } = useLocale();
@@ -246,5 +247,13 @@ export const OrganizationTeamsView = ({ userEmail }: OrganizationTeamsViewProps)
         slug={organizationDetails.link}
       />
     </OnboardingLayout>
+  );
+};
+
+export const OrganizationTeamsView = (props: OrganizationTeamsViewProps) => {
+  return (
+    <Suspense>
+      <OrganizationTeamsViewInner {...props} />
+    </Suspense>
   );
 };

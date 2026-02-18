@@ -34,13 +34,15 @@ type EmailInviteFormProps = {
   emailPlaceholder?: string;
 };
 
+const EMPTY_TEAMS: Array<{ value: string; label: string }> = [];
+
 export function EmailInviteForm({
   fields,
   append,
   remove,
   defaultRole,
   showTeamSelect = false,
-  teams = [],
+  teams = EMPTY_TEAMS,
   emailPlaceholder,
 }: EmailInviteFormProps) {
   const { t } = useLocale();

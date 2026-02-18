@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSession } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Toaster } from "sonner";
 
@@ -49,7 +49,7 @@ type PageProps = {
   verifiedEmails?: Awaited<ReturnType<typeof WorkflowRepository.getVerifiedEmails>>;
 };
 
-function WorkflowPage({
+function WorkflowPageInner({
   workflow: workflowId,
   workflowData: workflowDataProp,
   verifiedNumbers: verifiedNumbersProp,
@@ -460,13 +460,20 @@ function WorkflowPage({
                     onKeyDown={handleNameKeyDown}
                     onBlur={handleNameSubmit}
                     className="text-default focus:shadow-outline-gray-focused h-auto w-full whitespace-nowrap border-none p-1 text-sm font-semibold leading-none focus:ring-0"
-                    autoFocus
                   />
                 ) : (
                   <div className="group flex min-w-0 items-center gap-1">
                     <span
+                      role="button"
+                      tabIndex={0}
                       className="text-default hover:bg-cal-muted min-w-0 cursor-pointer truncate whitespace-nowrap rounded p-1 text-sm font-semibold leading-none"
-                      onClick={() => setIsEditingName(true)}>
+                      onClick={() => setIsEditingName(true)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setIsEditingName(true);
+                        }
+                      }}>
                       {watchedName ? watchedName : isPending ? t("loading") : t("untitled")}
                     </span>
                     <Button
@@ -571,6 +578,14 @@ function WorkflowPage({
     </LicenseRequired>
   ) : (
     <></>
+  );
+}
+
+function WorkflowPage(props: PageProps) {
+  return (
+    <Suspense>
+      <WorkflowPageInner {...props} />
+    </Suspense>
   );
 }
 

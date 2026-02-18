@@ -8,7 +8,7 @@ import classNames from "@calcom/ui/classNames";
 import { Button } from "@calcom/ui/components/button";
 import { showToast } from "@calcom/ui/components/toast";
 import { MailOpenIcon, TriangleAlertIcon } from "@coss/ui/icons";
-import { motion } from "framer-motion";
+import { LazyMotion, domAnimation, m } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
@@ -63,6 +63,7 @@ const PaymentFailedIcon = () => (
 );
 
 const PaymentSuccess = () => (
+  <LazyMotion features={domAnimation}>
   <div
     className="rounded-full"
     style={{
@@ -70,7 +71,7 @@ const PaymentSuccess = () => (
       border: "0.6px solid rgba(0, 0, 0, 0.02)",
       background: "rgba(123, 203, 197, 0.10)",
     }}>
-    <motion.div
+    <m.div
       className="rounded-full"
       style={{
         padding: "6px",
@@ -84,7 +85,7 @@ const PaymentSuccess = () => (
         repeatType: "reverse",
         delay: 0.2, // Delay the start of animation for the second ring
       }}>
-      <motion.div
+      <m.div
         className="rounded-full p-3"
         style={{
           border: "1px solid rgba(255, 255, 255, 0.40)",
@@ -100,9 +101,10 @@ const PaymentSuccess = () => (
             strokeLinejoin="round"
           />
         </svg>
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   </div>
+  </LazyMotion>
 );
 
 const MailOpenIconWrapper = () => (
@@ -149,7 +151,7 @@ export default function Verify({ EMAIL_FROM }: { EMAIL_FROM?: string }) {
     if (secondsLeft > 0) {
       const interval = setInterval(() => {
         if (secondsLeft > 0) {
-          setSecondsLeft(secondsLeft - 1);
+          setSecondsLeft((prev) => prev - 1);
         }
       }, 1000);
       return () => clearInterval(interval);

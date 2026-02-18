@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo } from "react";
+import { Suspense, useEffect, useMemo } from "react";
 
 import { APP_NAME, WEBAPP_URL } from "@calcom/lib/constants";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
@@ -37,7 +37,7 @@ type TeamsListingProps = {
   errorMsgFromInvite: string | null;
 };
 
-export function TeamsListing({
+function TeamsListingInner({
   invitationAccepted,
   orgId,
   permissions,
@@ -186,5 +186,13 @@ export function TeamsListing({
         <InfoIcon className="hidden sm:block" /> {t("tip_username_plus")}
       </p>
     </>
+  );
+}
+
+export function TeamsListing(props: TeamsListingProps) {
+  return (
+    <Suspense>
+      <TeamsListingInner {...props} />
+    </Suspense>
   );
 }

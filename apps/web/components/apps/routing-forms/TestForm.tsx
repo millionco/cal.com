@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, LazyMotion, domAnimation, m } from "framer-motion";
 import type { Dispatch, SetStateAction } from "react";
 import { useState, useMemo } from "react";
 
@@ -50,7 +50,7 @@ const FormView = ({
 }) => {
   const { t } = useLocale();
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, x: -20 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: 20 }}
@@ -71,7 +71,7 @@ const FormView = ({
       ) : (
         renderFooter(onClose, onSubmit, areRequiredFieldsFilled)
       )}
-    </motion.div>
+    </m.div>
   );
 };
 
@@ -198,6 +198,7 @@ export const TestForm = ({
     });
 
   return (
+    <LazyMotion features={domAnimation}>
     <div>
       <AnimatePresence mode="wait">
         {!showResults ? (
@@ -315,6 +316,7 @@ export const TestForm = ({
         )}
       </AnimatePresence>
     </div>
+    </LazyMotion>
   );
 };
 

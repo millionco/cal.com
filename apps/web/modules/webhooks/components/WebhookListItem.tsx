@@ -49,9 +49,11 @@ export default function WebhookListItem(props: {
       if (webhook.eventTypeId) revalidateEventTypeEditPage(webhook.eventTypeId);
       revalidateWebhooksList();
       showToast(t("webhook_removed_successfully"), "success");
-      await utils.viewer.webhook.getByViewer.invalidate();
-      await utils.viewer.webhook.list.invalidate();
-      await utils.viewer.eventTypes.get.invalidate();
+      await Promise.all([
+        utils.viewer.webhook.getByViewer.invalidate(),
+        utils.viewer.webhook.list.invalidate(),
+        utils.viewer.eventTypes.get.invalidate(),
+      ]);
       setDeleteDialogOpen(false);
     },
     onError() {
@@ -64,9 +66,11 @@ export default function WebhookListItem(props: {
       if (webhook.eventTypeId) revalidateEventTypeEditPage(webhook.eventTypeId);
       revalidateWebhooksList();
       showToast(t(data?.active ? "enabled" : "disabled"), "success");
-      await utils.viewer.webhook.getByViewer.invalidate();
-      await utils.viewer.webhook.list.invalidate();
-      await utils.viewer.eventTypes.get.invalidate();
+      await Promise.all([
+        utils.viewer.webhook.getByViewer.invalidate(),
+        utils.viewer.webhook.list.invalidate(),
+        utils.viewer.eventTypes.get.invalidate(),
+      ]);
     },
   });
 

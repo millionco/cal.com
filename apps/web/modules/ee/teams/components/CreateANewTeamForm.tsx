@@ -27,6 +27,40 @@ interface CreateANewTeamFormProps {
   slug?: string;
 }
 
+const FormButtons = ({
+  isPending,
+  isSubmitting,
+  onCancel,
+  submitLabel,
+}: {
+  isPending: boolean;
+  isSubmitting: boolean;
+  onCancel: () => void;
+  submitLabel: string;
+}) => {
+  const { t } = useLocale();
+  return (
+    <>
+      <Button
+        disabled={isPending}
+        color="secondary"
+        onClick={onCancel}
+        className="w-full justify-center">
+        {t("cancel")}
+      </Button>
+      <Button
+        disabled={isSubmitting || isPending}
+        color="primary"
+        EndIcon="arrow-right"
+        type="submit"
+        className="w-full justify-center"
+        data-testid="continue-button">
+        {t(submitLabel)}
+      </Button>
+    </>
+  );
+};
+
 export const CreateANewTeamForm = (props: CreateANewTeamFormProps) => {
   const { inDialog, onCancel, slug, submitLabel, onSuccess } = props;
   const { t, isLocaleReady } = useLocale();
@@ -43,9 +77,11 @@ export const CreateANewTeamForm = (props: CreateANewTeamFormProps) => {
 
   const createTeamMutation = trpc.viewer.teams.create.useMutation({
     onSuccess: async (data) => {
-      await utils.viewer.eventTypes.getUserEventGroups.invalidate();
-      await revalidateEventTypesList();
-      await revalidateTeamsList();
+      await Promise.all([
+        utils.viewer.eventTypes.getUserEventGroups.invalidate(),
+        revalidateEventTypesList(),
+        revalidateTeamsList(),
+      ]);
       onSuccess(data);
     },
 
@@ -57,27 +93,6 @@ export const CreateANewTeamForm = (props: CreateANewTeamFormProps) => {
       }
     },
   });
-
-  const FormButtons = () => (
-    <>
-      <Button
-        disabled={createTeamMutation.isPending}
-        color="secondary"
-        onClick={onCancel}
-        className="w-full justify-center">
-        {t("cancel")}
-      </Button>
-      <Button
-        disabled={newTeamFormMethods.formState.isSubmitting || createTeamMutation.isPending}
-        color="primary"
-        EndIcon="arrow-right"
-        type="submit"
-        className="w-full justify-center"
-        data-testid="continue-button">
-        {t(submitLabel)}
-      </Button>
-    </>
-  );
 
   return (
     <>
@@ -165,12 +180,22 @@ export const CreateANewTeamForm = (props: CreateANewTeamFormProps) => {
         {inDialog ? (
           <DialogFooter>
             <div className="flex space-x-2 rtl:space-x-reverse">
-              <FormButtons />
+              <FormButtons
+                isPending={createTeamMutation.isPending}
+                isSubmitting={newTeamFormMethods.formState.isSubmitting}
+                onCancel={onCancel}
+                submitLabel={submitLabel}
+              />
             </div>
           </DialogFooter>
         ) : (
           <div className="flex space-x-2 rtl:space-x-reverse">
-            <FormButtons />
+            <FormButtons
+              isPending={createTeamMutation.isPending}
+              isSubmitting={newTeamFormMethods.formState.isSubmitting}
+              onCancel={onCancel}
+              submitLabel={submitLabel}
+            />
           </div>
         )}
       </Form>

@@ -1,8 +1,11 @@
 import Script from "next/script";
 
+const EMPTY_PREFETCH_PATHS: string[] = [];
+const EMPTY_PRERENDER_PATHS: string[] = [];
+
 export function SpeculationRules({
-  prefetchPathsOnHover = [],
-  prerenderPathsOnHover = [],
+  prefetchPathsOnHover = EMPTY_PREFETCH_PATHS,
+  prerenderPathsOnHover = EMPTY_PRERENDER_PATHS,
 }: {
   prefetchPathsOnHover?: string[];
   prerenderPathsOnHover?: string[];

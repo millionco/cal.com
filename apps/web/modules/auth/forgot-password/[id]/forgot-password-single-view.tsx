@@ -1,7 +1,8 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { useEffect, useReducer, type CSSProperties } from "react";
+import { useReducer, type CSSProperties } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { useForm } from "react-hook-form";
 
@@ -76,12 +77,15 @@ function PasswordResetForm({
     formState: { isSubmitting: loading },
   } = formMethods;
 
-  useEffect(() => {
-    fetch("/api/csrf", { cache: "no-store" })
-      .then((res) => res.json())
-      .then(({ csrfToken }) => setValue("csrfToken", csrfToken))
-      .catch(() => setValue("csrfToken", ""));
-  }, [setValue, refreshToken]);
+  useQuery({
+    queryKey: ["csrf", refreshToken],
+    queryFn: async () => {
+      const res = await fetch("/api/csrf", { cache: "no-store" });
+      const { csrfToken } = await res.json();
+      setValue("csrfToken", csrfToken || "");
+      return csrfToken;
+    },
+  });
 
   const submitChangePassword = async ({
     password,

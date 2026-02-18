@@ -14,6 +14,28 @@ import type { GroupedBookingReport, BlocklistScope } from "@calcom/features/bloc
 import { BookingReportDetailsModal } from "./BookingReportDetailsModal";
 import { usePendingReportsColumns } from "./PendingReportsColumns";
 
+function BulkActionsBar<T extends GroupedBookingReport>({
+  numberOfSelectedRows,
+  renderBulkActions,
+  selectedReports,
+  clearSelection,
+}: {
+  numberOfSelectedRows: number;
+  renderBulkActions: (selectedReports: T[], clearSelection: () => void) => ReactNode;
+  selectedReports: T[];
+  clearSelection: () => void;
+}) {
+  const { t } = useLocale();
+  return (
+    <DataTableSelectionBar.Root className="bottom-16! justify-center md:w-max">
+      <p className="text-brand-subtle px-2 text-center text-xs leading-none sm:text-sm sm:font-medium">
+        {t("number_selected", { count: numberOfSelectedRows })}
+      </p>
+      {renderBulkActions(selectedReports, clearSelection)}
+    </DataTableSelectionBar.Root>
+  );
+}
+
 export type SortByOption = "createdAt" | "reportCount";
 
 export interface PendingReportsTableProps<T extends GroupedBookingReport> {
@@ -96,7 +118,7 @@ export function PendingReportsTable<T extends GroupedBookingReport>({
         paginationMode="standard"
         EmptyView={
           <EmptyScreen
-            customIcon={<img className="mb-6" src="/slash-icon-cards.svg" />}
+            customIcon={<img className="mb-6" src="/slash-icon-cards.svg" alt="" />}
             headline={t("no_pending_reports")}
             className="bg-muted mb-16"
             iconWrapperClassName="bg-default"
@@ -105,12 +127,12 @@ export function PendingReportsTable<T extends GroupedBookingReport>({
         }
         totalRowCount={totalRowCount}>
         {enableRowSelection && numberOfSelectedRows > 0 && renderBulkActions && (
-          <DataTableSelectionBar.Root className="bottom-16! justify-center md:w-max">
-            <p className="text-brand-subtle px-2 text-center text-xs leading-none sm:text-sm sm:font-medium">
-              {t("number_selected", { count: numberOfSelectedRows })}
-            </p>
-            {renderBulkActions(selectedReports, clearSelection)}
-          </DataTableSelectionBar.Root>
+          <BulkActionsBar
+            numberOfSelectedRows={numberOfSelectedRows}
+            renderBulkActions={renderBulkActions}
+            selectedReports={selectedReports}
+            clearSelection={clearSelection}
+          />
         )}
       </DataTableWrapper>
 

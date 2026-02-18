@@ -27,9 +27,9 @@ export const RedirectToInstantMeetingModal = ({
   orgName?: string | null;
 }) => {
   const { t } = useLocale();
-  const [timeRemaining, setTimeRemaining] = useState(calculateTimeRemaining());
-  const [hasInstantMeetingTokenExpired, setHasInstantMeetingTokenExpired] = useState(false);
+  const [timeRemaining, setTimeRemaining] = useState(() => calculateTimeRemaining());
   const router = useRouter();
+  const hasInstantMeetingTokenExpired = expiryTime ? new Date(expiryTime) < new Date() : false;
 
   function calculateTimeRemaining() {
     const now = dayjs();
@@ -43,7 +43,6 @@ export const RedirectToInstantMeetingModal = ({
 
     const timer = setInterval(() => {
       setTimeRemaining(calculateTimeRemaining());
-      setHasInstantMeetingTokenExpired(expiryTime && new Date(expiryTime) < new Date());
     }, 1000);
 
     return () => {
@@ -105,7 +104,7 @@ export const RedirectToInstantMeetingModal = ({
               </p>
 
               <div className="mt-4 h-[414px]">
-                <iframe className="mx-auto h-full w-[276px] rounded-lg" src="https://cal.games/" />
+                <iframe className="mx-auto h-full w-[276px] rounded-lg" src="https://cal.games/" title="Game" />
               </div>
             </div>
           )}

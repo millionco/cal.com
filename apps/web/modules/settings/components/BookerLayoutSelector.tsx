@@ -185,13 +185,14 @@ const BookerLayoutFields = ({
         )}>
         {bookerLayoutOptions.map((layout) => (
           <div className="w-full" key={layout}>
-            <label>
+            <label htmlFor={`bookerlayout_${layout}`}>
               <img
                 className="mb-3 w-full max-w-none cursor-pointer"
                 src={`/bookerlayout_${layout}${isDark ? "_dark" : ""}.svg`}
                 alt="Layout preview"
               />
               <CheckboxField
+                id={`bookerlayout_${layout}`}
                 value={layout}
                 name={`bookerlayout_${layout}`}
                 description={t(`bookerlayout_${layout}`)}

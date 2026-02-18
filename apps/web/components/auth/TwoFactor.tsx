@@ -1,26 +1,26 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import useDigitInput from "react-digit-input";
 import { useFormContext } from "react-hook-form";
 
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { Input, Label } from "@calcom/ui/components/form";
 
-export default function TwoFactor({ center = true, autoFocus = true }) {
-  const [value, onChange] = useState("");
+export default function TwoFactor({ center = true }) {
+  const [value, setValue] = useState("");
   const { t } = useLocale();
   const methods = useFormContext();
+
+  const handleDigitChange = (newValue: string) => {
+    setValue(newValue);
+    if (newValue) methods.setValue("totpCode", newValue);
+  };
 
   const digits = useDigitInput({
     acceptedCharacters: /^[0-9]$/,
     length: 6,
     value,
-    onChange,
+    onChange: handleDigitChange,
   });
-
-  useEffect(() => {
-    if (value) methods.setValue("totpCode", value);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
 
   const className = "h-12 w-12 text-xl! text-center";
 
@@ -40,7 +40,6 @@ export default function TwoFactor({ center = true, autoFocus = true }) {
             name={`2fa${index + 1}`}
             inputMode="decimal"
             {...digit}
-            autoFocus={autoFocus && index === 0}
             autoComplete="one-time-code"
           />
         ))}

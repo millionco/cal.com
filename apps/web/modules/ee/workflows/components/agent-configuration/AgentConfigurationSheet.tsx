@@ -52,6 +52,8 @@ type AgentConfigurationSheetProps = {
   eventTypeOptions?: Option[];
 };
 
+const EMPTY_EVENT_TYPE_OPTIONS: Option[] = [];
+
 export function AgentConfigurationSheet({
   open,
   activeTab: _activeTab,
@@ -66,7 +68,7 @@ export function AgentConfigurationSheet({
   workflowId,
   workflowStepId,
   form,
-  eventTypeOptions = [],
+  eventTypeOptions = EMPTY_EVENT_TYPE_OPTIONS,
 }: AgentConfigurationSheetProps) {
   const { t } = useLocale();
   const utils = trpc.useUtils();

@@ -139,13 +139,21 @@ function RoleItem({
 
   return (
     <div
+      role="button"
+      tabIndex={0}
       className={classNames(
         "border-subtle flex p-3",
         (canUpdate && role.type !== "SYSTEM") || role.type === "SYSTEM"
           ? "hover:bg-subtle cursor-pointer"
           : ""
       )}
-      onClick={onClick}>
+      onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick();
+        }
+      }}>
       <div className="flex w-full items-center gap-3 truncate">
         {/* Icon */}
         <div className="flex items-center justify-center">
@@ -161,7 +169,7 @@ function RoleItem({
         </Badge>
 
         {showDropdown && (
-          <div className="ml-auto" onClick={(e) => e.stopPropagation()}>
+          <div role="presentation" className="ml-auto" onClick={(e) => e.stopPropagation()}>
             <Dropdown>
               <DropdownMenuTrigger asChild>
                 <Button variant="icon" color="secondary" StartIcon="ellipsis" />

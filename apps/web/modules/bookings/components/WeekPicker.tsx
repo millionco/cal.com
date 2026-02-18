@@ -12,7 +12,7 @@ interface WeekPickerProps {
 }
 
 export function WeekPicker({ currentWeekStart, userWeekStart, onDateChange }: WeekPickerProps) {
-  const [selectedDate, setSelectedDate] = useState<Date>(currentWeekStart.toDate());
+  const [selectedDate, setSelectedDate] = useState<Date>(() => currentWeekStart.toDate());
   useEffect(() => {
     setSelectedDate(currentWeekStart.toDate());
   }, [currentWeekStart]);

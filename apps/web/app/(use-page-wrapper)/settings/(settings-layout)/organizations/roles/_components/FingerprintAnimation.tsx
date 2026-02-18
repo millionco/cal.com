@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { LazyMotion, domAnimation, m } from "framer-motion";
 
 interface FingerprintAnimationProps {
   isHovered: boolean;
@@ -8,6 +8,7 @@ interface FingerprintAnimationProps {
 
 export function FingerprintAnimation({ isHovered }: FingerprintAnimationProps) {
   return (
+    <LazyMotion features={domAnimation}>
     <div className="size-32 relative mx-auto flex aspect-square rounded-full border before:absolute before:-inset-2 before:rounded-full before:border dark:border-white/10 dark:before:border-white/5">
       <svg className="m-auto h-fit w-24" viewBox="0 0 212 143" fill="none" xmlns="http://www.w3.org/2000/svg">
         {/*Fingerprint*/}
@@ -25,7 +26,7 @@ export function FingerprintAnimation({ isHovered }: FingerprintAnimationProps) {
         </g>
 
         {/* Animated scanning line */}
-        <motion.path
+        <m.path
           className="text-emphasis"
           d="M48 0H164"
           stroke="currentColor"
@@ -59,5 +60,6 @@ export function FingerprintAnimation({ isHovered }: FingerprintAnimationProps) {
         </defs>
       </svg>
     </div>
+    </LazyMotion>
   );
 }

@@ -174,7 +174,7 @@ const destinationCalendarComponents = {
     const { t } = useLocale();
     const formMethods = useFormContext<FormValues>();
     const [useEventTypeDestinationCalendarEmail, setUseEventTypeDestinationCalendarEmail] = useState(
-      formMethods.getValues("useEventTypeDestinationCalendarEmail")
+      () => formMethods.getValues("useEventTypeDestinationCalendarEmail")
     );
     const selectedSecondaryEmailId = formMethods.getValues("secondaryEmailId") || -1;
     return (
@@ -469,7 +469,7 @@ export const EventAdvancedTab = ({
   };
 
   const [requiresConfirmation, setRequiresConfirmation] = useState(
-    formMethods.getValues("requiresConfirmation")
+    () => formMethods.getValues("requiresConfirmation")
   );
   const seatsEnabled = formMethods.watch("seatsPerTimeSlotEnabled");
   const multiLocation = (formMethods.getValues("locations") || []).length > 1;
@@ -608,9 +608,7 @@ export const EventAdvancedTab = ({
     [paymentAppData]
   );
 
-  const TimezoneSelect = useMemo(() => {
-    return isPlatform ? PlatformTimzoneSelect : WebTimezoneSelect;
-  }, [isPlatform]);
+  const TimezoneSelect = isPlatform ? PlatformTimzoneSelect : WebTimezoneSelect;
 
   return (
     <div className="stack-y-4 flex flex-col">

@@ -262,10 +262,11 @@ const BookerComponent = ({
     : [];
 
   const slot = getQueryParam("slot");
-
-  useEffect(() => {
+  const prevSlotRef = useRef(slot);
+  if (slot !== prevSlotRef.current) {
+    prevSlotRef.current = slot;
     setSelectedTimeslot(slot || null);
-  }, [slot, setSelectedTimeslot]);
+  }
 
   const onSubmit = (timeSlot?: string) =>
     renderConfirmNotVerifyEmailButtonCond ? handleBookEvent(timeSlot) : handleVerifyEmail();

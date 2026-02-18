@@ -100,6 +100,7 @@ export function FeedbackDialog({
         {/* Mobile-only backdrop */}
         {showMobileBackdrop && (
           <div
+            role="presentation"
             className="fixed inset-0 z-40 bg-black/50 sm:hidden"
             onClick={resetAndClose}
           />
@@ -142,6 +143,7 @@ export function FeedbackDialog({
       {/* Mobile-only backdrop */}
       {showMobileBackdrop && (
         <div
+          role="presentation"
           className="fixed inset-0 z-40 bg-black/50 sm:hidden"
           onClick={handleSkip}
         />

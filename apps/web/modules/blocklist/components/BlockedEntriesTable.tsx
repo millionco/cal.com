@@ -16,6 +16,28 @@ import type { BlocklistEntry, BlocklistPermissions, BlocklistScope } from "@calc
 import { useBlockedEntriesColumns } from "./BlockedEntriesColumns";
 import { BlocklistEntryDetailsSheet } from "./BlocklistEntryDetailsSheet";
 
+function BulkActionsBar<T extends BlocklistEntry>({
+  numberOfSelectedRows,
+  renderBulkActions,
+  selectedEntries,
+  clearSelection,
+}: {
+  numberOfSelectedRows: number;
+  renderBulkActions: (selectedEntries: T[], clearSelection: () => void) => ReactNode;
+  selectedEntries: T[];
+  clearSelection: () => void;
+}) {
+  const { t } = useLocale();
+  return (
+    <DataTableSelectionBar.Root className="bottom-16! justify-center md:w-max">
+      <p className="text-brand-subtle px-2 text-center text-xs leading-none sm:text-sm sm:font-medium">
+        {t("number_selected", { count: numberOfSelectedRows })}
+      </p>
+      {renderBulkActions(selectedEntries, clearSelection)}
+    </DataTableSelectionBar.Root>
+  );
+}
+
 export interface BlockedEntriesTableProps<T extends BlocklistEntry> {
   scope: BlocklistScope;
   data: T[];
@@ -144,7 +166,7 @@ export function BlockedEntriesTable<T extends BlocklistEntry>({
         paginationMode="standard"
         EmptyView={
           <EmptyScreen
-            customIcon={<img className="mb-6" src="/slash-icon-cards.svg" />}
+            customIcon={<img className="mb-6" src="/slash-icon-cards.svg" alt="" />}
             headline={
               searchTerm
                 ? t("no_result_found_for", { searchTerm })
@@ -179,12 +201,12 @@ export function BlockedEntriesTable<T extends BlocklistEntry>({
         }
         totalRowCount={totalRowCount}>
         {enableRowSelection && numberOfSelectedRows > 0 && renderBulkActions && (
-          <DataTableSelectionBar.Root className="bottom-16! justify-center md:w-max">
-            <p className="text-brand-subtle px-2 text-center text-xs leading-none sm:text-sm sm:font-medium">
-              {t("number_selected", { count: numberOfSelectedRows })}
-            </p>
-            {renderBulkActions(selectedEntries, clearSelection)}
-          </DataTableSelectionBar.Root>
+          <BulkActionsBar
+            numberOfSelectedRows={numberOfSelectedRows}
+            renderBulkActions={renderBulkActions}
+            selectedEntries={selectedEntries}
+            clearSelection={clearSelection}
+          />
         )}
       </DataTableWrapper>
 

@@ -101,7 +101,6 @@ export const VerifyCodeDialog = ({
                 name="2fa1"
                 inputMode="decimal"
                 {...digits[0]}
-                autoFocus
                 autoComplete="one-time-code"
               />
               <Input className={digitClassName} name="2fa2" inputMode="decimal" {...digits[1]} />

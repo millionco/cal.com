@@ -91,9 +91,17 @@ function LimitedBadges({
             <div className="flex flex-col gap-1">
               {hiddenItems.map((item) => (
                 <span
+                  role="button"
+                  tabIndex={0}
                   key={item.label}
                   className="text-default cursor-pointer text-sm hover:text-emphasis"
-                  onClick={item.onClick}>
+                  onClick={item.onClick}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      item.onClick?.();
+                    }
+                  }}>
                   {item.label}
                 </span>
               ))}

@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import posthog from "posthog-js";
-import { useEffect, useState } from "react";
+import { Suspense, useState } from "react";
 
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { Button } from "@calcom/ui/components/button";
@@ -19,22 +19,16 @@ type OrganizationBrandViewProps = {
   userEmail: string;
 };
 
-export const OrganizationBrandView = ({ userEmail }: OrganizationBrandViewProps) => {
+const OrganizationBrandViewInner = ({ userEmail }: OrganizationBrandViewProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { t } = useLocale();
   const { organizationDetails, organizationBrand, setOrganizationBrand } = useOnboardingStore();
   const { isMigrationFlow, hasTeams } = useMigrationFlow();
 
-  const [logoPreview, setLogoPreview] = useState<string | null>(null);
-  const [bannerPreview, setBannerPreview] = useState<string | null>(null);
-  const [brandColor, setBrandColor] = useState("#000000");
-
-  useEffect(() => {
-    setLogoPreview(organizationBrand.logo);
-    setBannerPreview(organizationBrand.banner);
-    setBrandColor(organizationBrand.color);
-  }, [organizationBrand]);
+  const [logoPreview, setLogoPreview] = useState<string | null>(organizationBrand.logo);
+  const [bannerPreview, setBannerPreview] = useState<string | null>(organizationBrand.banner);
+  const [brandColor, setBrandColor] = useState(organizationBrand.color);
 
   const handleLogoChange = (newLogo: string) => {
     setLogoPreview(newLogo);
@@ -216,5 +210,13 @@ export const OrganizationBrandView = ({ userEmail }: OrganizationBrandViewProps)
         brandColor={brandColor}
       />
     </OnboardingLayout>
+  );
+};
+
+export const OrganizationBrandView = (props: OrganizationBrandViewProps) => {
+  return (
+    <Suspense>
+      <OrganizationBrandViewInner {...props} />
+    </Suspense>
   );
 };

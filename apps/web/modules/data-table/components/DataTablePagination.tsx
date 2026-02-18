@@ -37,7 +37,7 @@ export function DataTablePagination<TData>({
         pageSize={pageSize}
         totalItems={totalRowCount}
         onPageSizeChange={(newSize) => setPageSize(newSize)}
-        onPageChange={(page) => setPageIndex(page - 1)}
+        onPageChange={(page) => setPageIndex(() => page - 1)}
       />
     );
   } else {

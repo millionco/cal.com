@@ -169,15 +169,6 @@ export function TimeDial({ timezone, dateRanges }: TimeDialProps) {
                     }
                   }
 
-                  const TimeLabel = () => (
-                    <>
-                      {hourSet.format("H")}
-                      {minutes !== 0 && (
-                        <span className="align-text-top text-[.5rem]">{hourSet.format("mm")}</span>
-                      )}
-                    </>
-                  );
-
                   return (
                     <div
                       key={h}
@@ -200,7 +191,10 @@ export function TimeDial({ timezone, dateRanges }: TimeDialProps) {
                               <>
                                 {/* light mode */}
                                 <span className={classNames("font-bold dark:hidden")}>
-                                  <TimeLabel />
+                                  {hourSet.format("H")}
+                                  {minutes !== 0 && (
+                                    <span className="align-text-top text-[.5rem]">{hourSet.format("mm")}</span>
+                                  )}
                                 </span>
                                 {/* dark mode */}
                                 <span
@@ -211,12 +205,18 @@ export function TimeDial({ timezone, dateRanges }: TimeDialProps) {
                                     "hidden dark:block",
                                     rangeOverlap ? "bg-clip-text text-transparent" : ""
                                   )}>
-                                  <TimeLabel />
+                                  {hourSet.format("H")}
+                                  {minutes !== 0 && (
+                                    <span className="align-text-top text-[.5rem]">{hourSet.format("mm")}</span>
+                                  )}
                                 </span>
                               </>
                             ) : (
                               <span>
-                                <TimeLabel />
+                                {hourSet.format("H")}
+                                {minutes !== 0 && (
+                                  <span className="align-text-top text-[.5rem]">{hourSet.format("mm")}</span>
+                                )}
                               </span>
                             )}
                           </div>

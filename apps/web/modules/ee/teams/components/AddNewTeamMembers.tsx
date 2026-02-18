@@ -207,9 +207,11 @@ const PendingMemberItem = (props: { member: TeamMember; index: number; teamId: n
   const bookerUrl = member.bookerUrl;
   const removeMemberMutation = trpc.viewer.teams.removeMember.useMutation({
     async onSuccess() {
-      await utils.viewer.teams.get.invalidate();
-      await utils.viewer.teams.listMembers.invalidate();
-      await utils.viewer.eventTypes.invalidate();
+      await Promise.all([
+        utils.viewer.teams.get.invalidate(),
+        utils.viewer.teams.listMembers.invalidate(),
+        utils.viewer.eventTypes.invalidate(),
+      ]);
       showToast(t("member_removed"), "success");
     },
     async onError(err) {

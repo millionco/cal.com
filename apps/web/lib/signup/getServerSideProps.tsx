@@ -26,10 +26,11 @@ const querySchema = z.object({
 export const getServerSideProps = async (ctx: GetServerSidePropsContext) => {
   const prisma = await import("@calcom/prisma").then((mod) => mod.default);
   const featuresRepository = new FeaturesRepository(prisma);
-  const emailVerificationEnabled =
-    await featuresRepository.checkIfFeatureIsEnabledGlobally("email-verification");
-  const signupDisabled = await featuresRepository.checkIfFeatureIsEnabledGlobally("disable-signup");
-  const onboardingV3Enabled = await featuresRepository.checkIfFeatureIsEnabledGlobally("onboarding-v3");
+  const [emailVerificationEnabled, signupDisabled, onboardingV3Enabled] = await Promise.all([
+    featuresRepository.checkIfFeatureIsEnabledGlobally("email-verification"),
+    featuresRepository.checkIfFeatureIsEnabledGlobally("disable-signup"),
+    featuresRepository.checkIfFeatureIsEnabledGlobally("onboarding-v3"),
+  ]);
 
   const token = z.string().optional().parse(ctx.query.token);
   const redirectUrlData = z

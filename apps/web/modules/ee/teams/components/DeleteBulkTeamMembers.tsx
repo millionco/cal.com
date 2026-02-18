@@ -21,10 +21,12 @@ export default function DeleteBulkTeamMembers({ users, onRemove, isOrg, teamId }
   const utils = trpc.useUtils();
   const deleteMutation = trpc.viewer.teams.removeMember.useMutation({
     async onSuccess() {
-      await utils.viewer.teams.get.invalidate();
-      await utils.viewer.eventTypes.invalidate();
-      await utils.viewer.organizations.listMembers.invalidate();
-      await utils.viewer.organizations.getMembers.invalidate();
+      await Promise.all([
+        utils.viewer.teams.get.invalidate(),
+        utils.viewer.eventTypes.invalidate(),
+        utils.viewer.organizations.listMembers.invalidate(),
+        utils.viewer.organizations.getMembers.invalidate(),
+      ]);
       showToast("Deleted Users", "success");
     },
     async onError(err) {

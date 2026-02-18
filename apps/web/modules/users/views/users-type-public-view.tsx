@@ -2,6 +2,7 @@
 
 import type { EmbedProps } from "app/WithEmbedSSR";
 import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 
 import { BookerWebWrapper as Booker } from "@calcom/web/modules/bookings/components/BookerWebWrapper";
 import { getBookerWrapperClasses } from "@calcom/features/bookings/Booker/utils/getBookerWrapperClasses";
@@ -24,7 +25,7 @@ export const getMultipleDurationValue = (
   return defaultValue;
 };
 
-function Type({ slug, user, isEmbed, booking, isBrandingHidden, eventData, orgBannerUrl }: PageProps) {
+function TypeInner({ slug, user, isEmbed, booking, isBrandingHidden, eventData, orgBannerUrl }: PageProps) {
   const searchParams = useSearchParams();
 
   return (
@@ -50,6 +51,14 @@ function Type({ slug, user, isEmbed, booking, isBrandingHidden, eventData, orgBa
         />
       </main>
     </BookingPageErrorBoundary>
+  );
+}
+
+function Type(props: PageProps) {
+  return (
+    <Suspense>
+      <TypeInner {...props} />
+    </Suspense>
   );
 }
 

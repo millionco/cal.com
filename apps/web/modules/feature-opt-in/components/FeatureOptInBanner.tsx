@@ -56,6 +56,7 @@ export function FeatureOptInBanner({
             src={featureConfig.bannerImage.src}
             alt={t(featureConfig.i18n.title)}
             fill
+            sizes="100vw"
             className="object-contain"
           />
         </div>

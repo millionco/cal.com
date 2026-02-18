@@ -47,7 +47,7 @@ import { useRouter } from "next/navigation";
 import Script from "next/script";
 import { signIn } from "next-auth/react";
 import posthog from "posthog-js";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SubmitHandler } from "react-hook-form";
 import { useForm, useFormContext } from "react-hook-form";
 import { Toaster } from "sonner";
@@ -103,20 +103,18 @@ function truncateDomain(domain: string) {
 
 function UsernameField({
   username,
-  setPremium,
   premium,
-  setUsernameTaken,
-  orgSlug,
   usernameTaken,
+  orgSlug,
+  onUsernameCheck,
   disabled,
   ...props
 }: React.ComponentProps<typeof TextField> & {
   username: string;
-  setPremium: (value: boolean) => void;
   premium: boolean;
   usernameTaken: boolean;
   orgSlug?: string;
-  setUsernameTaken: (value: boolean) => void;
+  onUsernameCheck: (check: { premium: boolean; taken: boolean }) => void;
 }) {
   const { t } = useLocale();
   const { register, formState } = useFormContext<FormValues>();
@@ -126,16 +124,13 @@ function UsernameField({
     if (formState.isSubmitting || formState.isSubmitSuccessful) return;
 
     async function checkUsername() {
-      // If the username can't be changed, there is no point in doing the username availability check
       if (disabled) return;
       if (!debouncedUsername) {
-        setPremium(false);
-        setUsernameTaken(false);
+        onUsernameCheck({ premium: false, taken: false });
         return;
       }
       fetchUsername(debouncedUsername, orgSlug ?? null).then(({ data }) => {
-        setPremium(data.premium);
-        setUsernameTaken(!data.available);
+        onUsernameCheck({ premium: data.premium, taken: !data.available });
       });
     }
     checkUsername();
@@ -195,11 +190,17 @@ export default function Signup({
 }: SignupProps) {
   const isOrgInviteByLink = orgSlug && !prepopulateFormValues?.username;
   const [isSamlSignup, setIsSamlSignup] = useState(false);
-  const [premiumUsername, setPremiumUsername] = useState(false);
-  const [usernameTaken, setUsernameTaken] = useState(false);
+  const [usernameCheck, setUsernameCheck] = useState({ premium: false, taken: false });
+  const premiumUsername = usernameCheck.premium;
+  const usernameTaken = usernameCheck.taken;
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [accountUnderReview, setAccountUnderReview] = useState(false);
   const [displayEmailForm, setDisplayEmailForm] = useState(token);
+  const prevToken = useRef(token);
+  if (prevToken.current !== token) {
+    prevToken.current = token;
+    setDisplayEmailForm(token);
+  }
   const [turnstileKey, setTurnstileKey] = useState(0);
   const searchParams = useCompatSearchParams();
   const { t, i18n } = useLocale();
@@ -507,9 +508,8 @@ export default function Signup({
                           premium={premiumUsername}
                           usernameTaken={usernameTaken}
                           disabled={!!orgSlug}
-                          setUsernameTaken={(value) => setUsernameTaken(value)}
+                          onUsernameCheck={setUsernameCheck}
                           data-testid="signup-usernamefield"
-                          setPremium={(value) => setPremiumUsername(value)}
                           addOnLeading={
                             orgSlug
                               ? truncateDomain(

@@ -1,10 +1,9 @@
 import classNames from "classnames";
-// eslint-disable-next-line no-restricted-imports
-import { noop } from "lodash";
+import noop from "lodash/noop";
 import { useSession } from "next-auth/react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import type { RefCallback } from "react";
-import { useEffect, useState } from "react";
+import type { Dispatch, RefCallback, SetStateAction } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 import { getPremiumPlanPriceValue } from "@calcom/app-store/stripepayment/lib/utils";
 import { Dialog } from "@calcom/features/components/controlled-dialog";
@@ -23,6 +22,7 @@ import { Icon } from "@calcom/ui/components/icon";
 import { CheckIcon, ExternalLinkIcon } from "@coss/ui/icons";
 
 import type { TRPCClientErrorLike } from "@trpc/client";
+import type { TFunction } from "i18next";
 
 export enum UsernameChangeStatusEnum {
   UPGRADE = "UPGRADE",
@@ -52,7 +52,69 @@ const obtainNewUsernameChangeCondition = ({
   }
 };
 
-const PremiumTextfield = (props: ICustomUsernameProps) => {
+const ActionButtons = ({
+  paymentRequired,
+  paymentLink,
+  t,
+  usernameIsAvailable,
+  isInputUsernamePremium,
+  currentUsername,
+  inputUsernameValue,
+  setOpenDialogSaveUsername,
+  setInputUsernameValue,
+}: {
+  paymentRequired: boolean | undefined;
+  paymentLink: string;
+  t: TFunction;
+  usernameIsAvailable: boolean;
+  isInputUsernamePremium: boolean;
+  currentUsername: string | undefined;
+  inputUsernameValue: string | undefined;
+  setOpenDialogSaveUsername: Dispatch<SetStateAction<boolean>>;
+  setInputUsernameValue: (value: string) => void;
+}) => {
+  if (paymentRequired) {
+    return (
+      <div className="flex flex-row">
+        <Button
+          type="button"
+          color="primary"
+          className="mx-2"
+          href={paymentLink}
+          data-testid="reserve-username-btn">
+          {t("Reserve")}
+        </Button>
+      </div>
+    );
+  }
+  if ((usernameIsAvailable || isInputUsernamePremium) && currentUsername !== inputUsernameValue) {
+    return (
+      <div className="flex flex-row">
+        <Button
+          type="button"
+          color="primary"
+          className="mx-2"
+          onClick={() => setOpenDialogSaveUsername(true)}
+          data-testid="update-username-btn">
+          {t("update")}
+        </Button>
+        <Button
+          type="button"
+          color="secondary"
+          onClick={() => {
+            if (currentUsername) {
+              setInputUsernameValue(currentUsername);
+            }
+          }}>
+          {t("cancel")}
+        </Button>
+      </div>
+    );
+  }
+  return <></>;
+};
+
+const PremiumTextfieldInner = (props: ICustomUsernameProps) => {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
@@ -69,39 +131,39 @@ const PremiumTextfield = (props: ICustomUsernameProps) => {
     readonly: disabled,
   } = props;
   const [user] = trpc.viewer.me.get.useSuspenseQuery();
-  const [usernameIsAvailable, setUsernameIsAvailable] = useState(false);
-  const [markAsError, setMarkAsError] = useState(false);
+  const [usernameStatus, setUsernameStatus] = useState({ available: false, error: false, premium: false });
   const recentAttemptPaymentStatus = searchParams?.get("recentAttemptPaymentStatus");
   const [openDialogSaveUsername, setOpenDialogSaveUsername] = useState(false);
   const { data: stripeCustomer } = trpc.viewer.loggedInViewerRouter.stripeCustomer.useQuery();
   const isCurrentUsernamePremium =
     user && user.metadata && hasKeyInMetadata(user, "isPremium") ? !!user.metadata.isPremium : false;
-  const [isInputUsernamePremium, setIsInputUsernamePremium] = useState(false);
-  // debounce the username input, set the delay to 600ms to be consistent with signup form
   const debouncedUsername = useDebounce(inputUsernameValue, 600);
 
   useEffect(() => {
-    // Use the current username or if it's not set, use the one available from stripe
     setInputUsernameValue(currentUsername || stripeCustomer?.username || "");
   }, [setInputUsernameValue, currentUsername, stripeCustomer?.username]);
 
   useEffect(() => {
     async function checkUsername(username: string | undefined) {
       if (!username) {
-        setUsernameIsAvailable(false);
-        setMarkAsError(false);
-        setIsInputUsernamePremium(false);
+        setUsernameStatus({ available: false, error: false, premium: false });
         return;
       }
 
       const { data } = await fetchUsername(username, null);
-      setMarkAsError(!data.available && !!currentUsername && username !== currentUsername);
-      setIsInputUsernamePremium(data.premium);
-      setUsernameIsAvailable(data.available);
+      setUsernameStatus({
+        available: data.available,
+        error: !data.available && !!currentUsername && username !== currentUsername,
+        premium: data.premium,
+      });
     }
 
     checkUsername(debouncedUsername);
   }, [debouncedUsername, currentUsername]);
+
+  const usernameIsAvailable = usernameStatus.available;
+  const markAsError = usernameStatus.error;
+  const isInputUsernamePremium = usernameStatus.premium;
 
   const updateUsername = trpc.viewer.me.updateProfile.useMutation({
     onSuccess: async () => {
@@ -128,48 +190,6 @@ const PremiumTextfield = (props: ICustomUsernameProps) => {
   const paymentLink = `/api/integrations/stripepayment/subscription?intentUsername=${
     inputUsernameValue || usernameFromStripe
   }&action=${usernameChangeCondition}&callbackUrl=${WEBAPP_URL}${pathname}`;
-
-  const ActionButtons = () => {
-    if (paymentRequired) {
-      return (
-        <div className="flex flex-row">
-          <Button
-            type="button"
-            color="primary"
-            className="mx-2"
-            href={paymentLink}
-            data-testid="reserve-username-btn">
-            {t("Reserve")}
-          </Button>
-        </div>
-      );
-    }
-    if ((usernameIsAvailable || isInputUsernamePremium) && currentUsername !== inputUsernameValue) {
-      return (
-        <div className="flex flex-row">
-          <Button
-            type="button"
-            color="primary"
-            className="mx-2"
-            onClick={() => setOpenDialogSaveUsername(true)}
-            data-testid="update-username-btn">
-            {t("update")}
-          </Button>
-          <Button
-            type="button"
-            color="secondary"
-            onClick={() => {
-              if (currentUsername) {
-                setInputUsernameValue(currentUsername);
-              }
-            }}>
-            {t("cancel")}
-          </Button>
-        </div>
-      );
-    }
-    return <></>;
-  };
 
   const saveUsername = () => {
     if (usernameChangeCondition !== UsernameChangeStatusEnum.UPGRADE) {
@@ -262,7 +282,17 @@ const PremiumTextfield = (props: ICustomUsernameProps) => {
 
         {(usernameIsAvailable || isInputUsernamePremium) && currentUsername !== inputUsernameValue && (
           <div className="flex justify-end">
-            <ActionButtons />
+            <ActionButtons
+              paymentRequired={paymentRequired}
+              paymentLink={paymentLink}
+              t={t}
+              usernameIsAvailable={usernameIsAvailable}
+              isInputUsernamePremium={isInputUsernamePremium}
+              currentUsername={currentUsername}
+              inputUsernameValue={inputUsernameValue}
+              setOpenDialogSaveUsername={setOpenDialogSaveUsername}
+              setInputUsernameValue={setInputUsernameValue}
+            />
           </div>
         )}
       </div>
@@ -331,6 +361,14 @@ const PremiumTextfield = (props: ICustomUsernameProps) => {
         </DialogContent>
       </Dialog>
     </div>
+  );
+};
+
+const PremiumTextfield = (props: ICustomUsernameProps) => {
+  return (
+    <Suspense>
+      <PremiumTextfieldInner {...props} />
+    </Suspense>
   );
 };
 

@@ -11,7 +11,15 @@ export const DryRunMessage = ({ isEmbed }: { isEmbed?: boolean }) => {
 
   return (
     <div
+      role="button"
+      tabIndex={0}
       onClick={() => setIsVisible(false)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setIsVisible(false);
+        }
+      }}
       className={`bg-default border-subtle fixed left-1/2 ${
         !isEmbed ? "top-4" : "top-0"
       } z-50 -translate-x-1/2 transform cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm shadow-md`}>

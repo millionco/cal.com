@@ -67,8 +67,9 @@ function UserToInviteItem({
 }) {
   return (
     <div
+      role="presentation"
       key={member.userId}
-      onClick={() => onChange()} // We handle this on click on the div also - for a11y we handle it with label and checkbox below
+      onClick={() => onChange()}
       className={classNames(
         "flex cursor-pointer items-center rounded-md px-2 py-1 transition",
         isSelected ? "bg-emphasis" : "hover:bg-subtle "

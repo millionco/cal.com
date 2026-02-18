@@ -79,8 +79,10 @@ export const mapMemberToChildrenOption = (
   };
 };
 
+const EMPTY_CHILDREN_OPTIONS: Options<ReturnType<typeof mapMemberToChildrenOption>> = [];
+
 const ChildrenEventTypesList = ({
-  options = [],
+  options = EMPTY_CHILDREN_OPTIONS,
   value,
   onChange,
   customClassNames,
@@ -276,6 +278,114 @@ type RoundRobinHostsCustomClassNames = {
   addMembers?: AddMembersWithSwitchCustomClassNames;
 };
 
+const AddMembersWithSwitchComponent = ({
+  groupId,
+  containerClassName,
+  t,
+  teamId,
+  teamMembers,
+  value,
+  onChange,
+  assignAllTeamMembers,
+  setAssignAllTeamMembers,
+  isSegmentApplicable,
+  isRRWeightsEnabled,
+  handleMembersActivation,
+  customClassNames,
+}: {
+  groupId: string | null;
+  containerClassName?: string;
+  t: TFunction;
+  teamId: number;
+  teamMembers: TeamMember[];
+  value: Host[];
+  onChange: (hosts: Host[]) => void;
+  assignAllTeamMembers: boolean;
+  setAssignAllTeamMembers: Dispatch<SetStateAction<boolean>>;
+  isSegmentApplicable: boolean;
+  isRRWeightsEnabled: boolean;
+  handleMembersActivation: (groupId: string | null) => void;
+  customClassNames?: AddMembersWithSwitchCustomClassNames;
+}) => {
+  return (
+    <AddMembersWithSwitch
+      placeholder={t("add_a_member")}
+      teamId={teamId}
+      teamMembers={teamMembers}
+      value={value}
+      onChange={onChange}
+      assignAllTeamMembers={assignAllTeamMembers}
+      setAssignAllTeamMembers={setAssignAllTeamMembers}
+      isSegmentApplicable={isSegmentApplicable}
+      automaticAddAllEnabled={true}
+      isRRWeightsEnabled={isRRWeightsEnabled}
+      isFixed={false}
+      groupId={groupId}
+      containerClassName={containerClassName || (assignAllTeamMembers ? "-mt-4" : "")}
+      onActive={() => handleMembersActivation(groupId)}
+      customClassNames={customClassNames}
+    />
+  );
+};
+
+const UnassignedHostsGroup = ({
+  value,
+  hostGroups,
+  t,
+  teamId,
+  teamMembers,
+  onChange,
+  assignAllTeamMembers,
+  setAssignAllTeamMembers,
+  isSegmentApplicable,
+  isRRWeightsEnabled,
+  handleMembersActivation,
+  customClassNames,
+}: {
+  value: Host[];
+  hostGroups: FormValues["hostGroups"];
+  t: TFunction;
+  teamId: number;
+  teamMembers: TeamMember[];
+  onChange: (hosts: Host[]) => void;
+  assignAllTeamMembers: boolean;
+  setAssignAllTeamMembers: Dispatch<SetStateAction<boolean>>;
+  isSegmentApplicable: boolean;
+  isRRWeightsEnabled: boolean;
+  handleMembersActivation: (groupId: string | null) => void;
+  customClassNames?: AddMembersWithSwitchCustomClassNames;
+}) => {
+  const unassignedHosts = value.filter((host) => !host.isFixed && !host.groupId);
+
+  if (unassignedHosts.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="border-subtle my-4 rounded-md border p-4 pb-0">
+      <div className="-mb-4 flex items-center justify-between">
+        <div className="flex items-center gap-1">
+          <span className="text-default text-sm font-medium">{`Group ${hostGroups.length + 1}`}</span>
+        </div>
+      </div>
+      <AddMembersWithSwitchComponent
+        groupId={null}
+        t={t}
+        teamId={teamId}
+        teamMembers={teamMembers}
+        value={value}
+        onChange={onChange}
+        assignAllTeamMembers={assignAllTeamMembers}
+        setAssignAllTeamMembers={setAssignAllTeamMembers}
+        isSegmentApplicable={isSegmentApplicable}
+        isRRWeightsEnabled={isRRWeightsEnabled}
+        handleMembersActivation={handleMembersActivation}
+        customClassNames={customClassNames}
+      />
+    </div>
+  );
+};
+
 const RoundRobinHosts = ({
   orgId,
   teamMembers,
@@ -411,53 +521,6 @@ const RoundRobinHosts = ({
     [getValues, setValue, teamMembers]
   );
 
-  const AddMembersWithSwitchComponent = ({
-    groupId,
-    containerClassName,
-  }: {
-    groupId: string | null;
-    containerClassName?: string;
-  }) => {
-    return (
-      <AddMembersWithSwitch
-        placeholder={t("add_a_member")}
-        teamId={teamId}
-        teamMembers={teamMembers}
-        value={value}
-        onChange={onChange}
-        assignAllTeamMembers={assignAllTeamMembers}
-        setAssignAllTeamMembers={setAssignAllTeamMembers}
-        isSegmentApplicable={isSegmentApplicable}
-        automaticAddAllEnabled={true}
-        isRRWeightsEnabled={isRRWeightsEnabled}
-        isFixed={false}
-        groupId={groupId}
-        containerClassName={containerClassName || (assignAllTeamMembers ? "-mt-4" : "")}
-        onActive={() => handleMembersActivation(groupId)}
-        customClassNames={customClassNames?.addMembers}
-      />
-    );
-  };
-
-  const UnassignedHostsGroup = () => {
-    const unassignedHosts = value.filter((host) => !host.isFixed && !host.groupId);
-
-    if (unassignedHosts.length === 0) {
-      return null;
-    }
-
-    return (
-      <div className="border-subtle my-4 rounded-md border p-4 pb-0">
-        <div className="-mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-1">
-            <span className="text-default text-sm font-medium">{`Group ${hostGroups.length + 1}`}</span>
-          </div>
-        </div>
-        <AddMembersWithSwitchComponent groupId={null} />
-      </div>
-    );
-  };
-
   return (
     <div className={classNames("rounded-lg")}>
       <div
@@ -513,11 +576,37 @@ const RoundRobinHosts = ({
           />
         </>
         {!hostGroups.length ? (
-          <AddMembersWithSwitchComponent groupId={hostGroups[0]?.id ?? null} />
+          <AddMembersWithSwitchComponent
+            groupId={hostGroups[0]?.id ?? null}
+            t={t}
+            teamId={teamId}
+            teamMembers={teamMembers}
+            value={value}
+            onChange={onChange}
+            assignAllTeamMembers={assignAllTeamMembers}
+            setAssignAllTeamMembers={setAssignAllTeamMembers}
+            isSegmentApplicable={isSegmentApplicable}
+            isRRWeightsEnabled={isRRWeightsEnabled}
+            handleMembersActivation={handleMembersActivation}
+            customClassNames={customClassNames?.addMembers}
+          />
         ) : (
           <>
             {/* Show unassigned hosts first */}
-            <UnassignedHostsGroup />
+            <UnassignedHostsGroup
+              value={value}
+              hostGroups={hostGroups}
+              t={t}
+              teamId={teamId}
+              teamMembers={teamMembers}
+              onChange={onChange}
+              assignAllTeamMembers={assignAllTeamMembers}
+              setAssignAllTeamMembers={setAssignAllTeamMembers}
+              isSegmentApplicable={isSegmentApplicable}
+              isRRWeightsEnabled={isRRWeightsEnabled}
+              handleMembersActivation={handleMembersActivation}
+              customClassNames={customClassNames?.addMembers}
+            />
 
             {/* Show all defined groups */}
             {hostGroups.map((group, index) => {
@@ -542,7 +631,20 @@ const RoundRobinHosts = ({
                       <XIcon className="h-4 w-4" />
                     </button>
                   </div>
-                  <AddMembersWithSwitchComponent groupId={group.id} />
+                  <AddMembersWithSwitchComponent
+                    groupId={group.id}
+                    t={t}
+                    teamId={teamId}
+                    teamMembers={teamMembers}
+                    value={value}
+                    onChange={onChange}
+                    assignAllTeamMembers={assignAllTeamMembers}
+                    setAssignAllTeamMembers={setAssignAllTeamMembers}
+                    isSegmentApplicable={isSegmentApplicable}
+                    isRRWeightsEnabled={isRRWeightsEnabled}
+                    handleMembersActivation={handleMembersActivation}
+                    customClassNames={customClassNames?.addMembers}
+                  />
                 </div>
               );
             })}

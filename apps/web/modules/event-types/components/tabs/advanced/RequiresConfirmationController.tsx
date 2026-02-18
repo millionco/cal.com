@@ -209,6 +209,7 @@ export default function RequiresConfirmationController({
                                       defaultValue={metadata?.requiresConfirmationThreshold?.time || 30}
                                     />
                                     <label
+                                      htmlFor="notice"
                                       className={classNames(
                                         requiresConfirmationLockedProps.disabled && "cursor-not-allowed"
                                       )}>

@@ -1,6 +1,6 @@
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import type { RefCallback, ReactNode } from "react";
 import { Controller, useForm } from "react-hook-form";
 
@@ -45,7 +45,7 @@ export const UsernameAvailability = (props: ICustomUsernameProps) => {
   return <UsernameAvailabilityComponent {...componentProps} />;
 };
 
-export const UsernameAvailabilityField = ({
+const UsernameAvailabilityFieldInner = ({
   onSuccessMutation,
   onErrorMutation,
   disabled,
@@ -91,5 +91,13 @@ export const UsernameAvailabilityField = ({
         />
       )}
     />
+  );
+};
+
+export const UsernameAvailabilityField = (props: UsernameAvailabilityFieldProps) => {
+  return (
+    <Suspense>
+      <UsernameAvailabilityFieldInner {...props} />
+    </Suspense>
   );
 };

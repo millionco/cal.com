@@ -95,9 +95,11 @@ export function BlocklistTable({ permissions }: BlocklistTableProps) {
 
   const addToWatchlist = trpc.viewer.organizations.addToWatchlist.useMutation({
     onSuccess: async () => {
-      await utils.viewer.organizations.listBookingReports.invalidate();
-      await utils.viewer.organizations.listWatchlistEntries.invalidate();
-      await utils.viewer.organizations.pendingReportsCount.invalidate();
+      await Promise.all([
+        utils.viewer.organizations.listBookingReports.invalidate(),
+        utils.viewer.organizations.listWatchlistEntries.invalidate(),
+        utils.viewer.organizations.pendingReportsCount.invalidate(),
+      ]);
       showToast(t("blocklist_entry_created"), "success");
     },
     onError: (error) => {

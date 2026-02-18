@@ -1,7 +1,7 @@
 "use client";
 
 import type { Row, VisibilityState } from "@tanstack/react-table";
-import { noop } from "lodash";
+import noop from "lodash/noop";
 import { useEffect, useRef } from "react";
 
 import { useColumnFilters } from "~/data-table/hooks/useColumnFilters";

@@ -16,6 +16,20 @@ type CreateTeamEventTypeProps = {
   permissions: { canCreateEventType: boolean };
 };
 
+const SubmitButton = (isPending: boolean) => {
+  const { t } = useLocale();
+  return (
+    <Button
+      data-testid="finish-button"
+      type="submit"
+      color="primary"
+      className="w-full justify-center"
+      disabled={isPending}>
+      {t("finish")}
+    </Button>
+  );
+};
+
 export const CreateTeamEventType = ({ permissions }: CreateTeamEventTypeProps) => {
   const searchParams = useCompatSearchParams();
   const { t } = useLocale();
@@ -28,19 +42,6 @@ export const CreateTeamEventType = ({ permissions }: CreateTeamEventTypeProps) =
 
   const onErrorMutation = (err: string) => {
     showToast(err, "error");
-  };
-
-  const SubmitButton = (isPending: boolean) => {
-    return (
-      <Button
-        data-testid="finish-button"
-        type="submit"
-        color="primary"
-        className="w-full justify-center"
-        disabled={isPending}>
-        {t("finish")}
-      </Button>
-    );
   };
 
   const { data: team } = trpc.viewer.teams.get.useQuery(

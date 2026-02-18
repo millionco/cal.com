@@ -2,7 +2,7 @@
 
 import { useSession } from "next-auth/react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, type FC } from "react";
+import { Suspense, useEffect, type FC } from "react";
 import { IntercomProvider } from "react-use-intercom";
 
 import { useFlagMap } from "@calcom/features/flags/context/provider";
@@ -26,7 +26,7 @@ function IntercomBootstrap() {
   return null;
 }
 
-const Provider: FC<{ children: React.ReactNode }> = ({ children }) => {
+const ProviderInner: FC<{ children: React.ReactNode }> = ({ children }) => {
   const { hasPaidPlan } = useHasPaidPlan();
   const isMobile = useMediaQuery("(max-width: 768px)");
   const flagMap = useFlagMap();
@@ -88,6 +88,14 @@ const Provider: FC<{ children: React.ReactNode }> = ({ children }) => {
       <IntercomBootstrap />
       {children}
     </IntercomProvider>
+  );
+};
+
+const Provider: FC<{ children: React.ReactNode }> = ({ children }) => {
+  return (
+    <Suspense>
+      <ProviderInner>{children}</ProviderInner>
+    </Suspense>
   );
 };
 

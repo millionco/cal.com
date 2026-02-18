@@ -477,7 +477,6 @@ export function LogInOverlay(props: LogInOverlayProps) {
               onChange={handleUserNameChange}
               onKeyDown={handleKeyDown}
               disabled={isLoading}
-              autoFocus
             />
 
             {requireEmailForGuests && (

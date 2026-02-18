@@ -157,9 +157,9 @@ const AddNewTeamsFormChild = ({ teams }: { teams: { id: number; name: string; sl
       <Form form={form} handleSubmit={handleFormSubmit}>
         {moveTeams.length ? (
           <>
-            <label className="text-emphasis mb-2 block text-sm font-medium leading-none">
+            <p className="text-emphasis mb-2 block text-sm font-medium leading-none">
               Move existing teams
-            </label>
+            </p>
             <ul className="mb-8 stack-y-4">
               {moveTeams.map((team, index) => {
                 const currentTeam = teams.find((t) => t.id === team.id);
@@ -199,7 +199,7 @@ const AddNewTeamsFormChild = ({ teams }: { teams: { id: number; name: string; sl
             </ul>
           </>
         ) : null}
-        <label className="text-emphasis mb-2 block text-sm font-medium leading-none">Add New Teams</label>
+        <p className="text-emphasis mb-2 block text-sm font-medium leading-none">Add New Teams</p>
         {fields.map((field, index) => (
           <div className={classNames("relative", index > 0 ? "mb-2" : "")} key={field.id}>
             <TextField

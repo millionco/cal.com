@@ -2,7 +2,7 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { usePostHog } from "posthog-js/react";
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 
 const TRACKED_ROUTES = [
   "/signup",
@@ -13,7 +13,7 @@ const TRACKED_ROUTES = [
   "/settings/teams",
 ];
 
-export default function PostHogPageView() {
+function PostHogPageViewInner() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const posthog = usePostHog();
@@ -36,4 +36,12 @@ export default function PostHogPageView() {
   }, [pathname, searchParams, posthog]);
 
   return null;
+}
+
+export default function PostHogPageView() {
+  return (
+    <Suspense>
+      <PostHogPageViewInner />
+    </Suspense>
+  );
 }

@@ -89,9 +89,11 @@ function SystemBlocklistContent() {
 
   const addToWatchlist = trpc.viewer.admin.watchlist.addToWatchlist.useMutation({
     onSuccess: async () => {
-      await utils.viewer.admin.watchlist.listReports.invalidate();
-      await utils.viewer.admin.watchlist.list.invalidate();
-      await utils.viewer.admin.watchlist.pendingReportsCount.invalidate();
+      await Promise.all([
+        utils.viewer.admin.watchlist.listReports.invalidate(),
+        utils.viewer.admin.watchlist.list.invalidate(),
+        utils.viewer.admin.watchlist.pendingReportsCount.invalidate(),
+      ]);
       showToast(t("system_blocklist_entry_created"), "success");
     },
     onError: (error) => {

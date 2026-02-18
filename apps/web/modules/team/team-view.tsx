@@ -28,6 +28,102 @@ import type { inferSSRProps } from "@lib/types/inferSSRProps";
 import Team from "@components/team/screens/Team";
 
 export type PageProps = inferSSRProps<typeof getServerSideProps>;
+
+const EventTypes = ({
+  eventTypes,
+  isEmbed,
+  queryParamsToForward,
+  team,
+  isValidOrgDomain,
+}: {
+  eventTypes: NonNullable<PageProps["team"]["eventTypes"]>;
+  isEmbed: boolean;
+  queryParamsToForward: Record<string, string | string[]>;
+  team: PageProps["team"];
+  isValidOrgDomain: boolean;
+}) => (
+  <ul className="border-subtle rounded-md border">
+    {eventTypes.map((type, index) => (
+      <li
+        key={index}
+        className={classNames(
+          "bg-default hover:bg-cal-muted border-subtle group relative border-b transition first:rounded-t-md last:rounded-b-md last:border-b-0",
+          !isEmbed && "bg-default"
+        )}>
+        <div className="px-6 py-4 ">
+          <Link
+            prefetch={false}
+            href={{
+              pathname: `${isValidOrgDomain ? "" : "/team"}/${team.slug}/${type.slug}`,
+              query: queryParamsToForward,
+            }}
+            onClick={async () => {
+              sdkActionManager?.fire("eventTypeSelected", {
+                eventType: type,
+              });
+            }}
+            data-testid="event-type-link"
+            className="flex justify-between">
+            <div className="shrink">
+              <div className="flex flex-wrap items-center space-x-2 rtl:space-x-reverse">
+                <h2 className=" text-default text-sm font-semibold">{type.title}</h2>
+              </div>
+              <EventTypeDescription className="text-sm" eventType={type} />
+            </div>
+            <div className="mt-1 self-center">
+              <UserAvatarGroup truncateAfter={4} className="flex shrink-0" size="sm" users={type.users} />
+            </div>
+          </Link>
+        </div>
+      </li>
+    ))}
+  </ul>
+);
+
+const SubTeams = ({ team }: { team: PageProps["team"] }) => {
+  const { t } = useLocale();
+  return team.children.length ? (
+    <ul className="divide-subtle border-subtle bg-default static! w-full divide-y rounded-md border">
+      {team.children.map((ch, i) => {
+        const memberCount = team.members.filter(
+          (mem) => mem.subteams?.includes(ch.slug) && mem.accepted
+        ).length;
+        return (
+          <li key={i} className="hover:bg-cal-muted w-full rounded-md transition">
+            <Link prefetch={false} href={`/${ch.slug}`} className="flex items-center justify-between">
+              <div className="flex items-center px-5 py-5">
+                <div className="ms-3 inline-block truncate">
+                  <span className="text-default text-sm font-bold">{ch.name}</span>
+                  <span className="text-subtle block text-xs">
+                    {t("number_member", {
+                      count: memberCount,
+                    })}
+                  </span>
+                </div>
+              </div>
+              <UserAvatarGroup
+                className="mr-6"
+                size="sm"
+                truncateAfter={4}
+                users={team.members.filter((mem) => mem.subteams?.includes(ch.slug) && mem.accepted)}
+              />
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  ) : (
+    <div className="stack-y-6" data-testid="event-types">
+      <div className="overflow-hidden rounded-sm border dark:border-gray-900">
+        <div className="text-muted p-8 text-center">
+          <h2 className="font-cal text-emphasis mb-2 text-3xl">{` ${t("org_no_teams_yet")}`}</h2>
+          <p className="text-emphasis mx-auto max-w-md">{t("org_no_teams_yet_description")}</p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 function TeamPage({ team, considerUnpublished, isValidOrgDomain }: PageProps) {
   useTheme(team.theme);
   const routerQuery = useRouterQuery();
@@ -59,87 +155,6 @@ function TeamPage({ team, considerUnpublished, isValidOrgDomain }: PageProps) {
   // slug is a route parameter, we don't want to forward it to the next route
   const { slug: _slug, orgSlug: _orgSlug, user: _user, ...queryParamsToForward } = routerQuery;
 
-  const EventTypes = ({ eventTypes }: { eventTypes: NonNullable<(typeof team)["eventTypes"]> }) => (
-    <ul className="border-subtle rounded-md border">
-      {eventTypes.map((type, index) => (
-        <li
-          key={index}
-          className={classNames(
-            "bg-default hover:bg-cal-muted border-subtle group relative border-b transition first:rounded-t-md last:rounded-b-md last:border-b-0",
-            !isEmbed && "bg-default"
-          )}>
-          <div className="px-6 py-4 ">
-            <Link
-              prefetch={false}
-              href={{
-                pathname: `${isValidOrgDomain ? "" : "/team"}/${team.slug}/${type.slug}`,
-                query: queryParamsToForward,
-              }}
-              onClick={async () => {
-                sdkActionManager?.fire("eventTypeSelected", {
-                  eventType: type,
-                });
-              }}
-              data-testid="event-type-link"
-              className="flex justify-between">
-              <div className="shrink">
-                <div className="flex flex-wrap items-center space-x-2 rtl:space-x-reverse">
-                  <h2 className=" text-default text-sm font-semibold">{type.title}</h2>
-                </div>
-                <EventTypeDescription className="text-sm" eventType={type} />
-              </div>
-              <div className="mt-1 self-center">
-                <UserAvatarGroup truncateAfter={4} className="flex shrink-0" size="sm" users={type.users} />
-              </div>
-            </Link>
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-
-  const SubTeams = () =>
-    team.children.length ? (
-      <ul className="divide-subtle border-subtle bg-default static! w-full divide-y rounded-md border">
-        {team.children.map((ch, i) => {
-          const memberCount = team.members.filter(
-            (mem) => mem.subteams?.includes(ch.slug) && mem.accepted
-          ).length;
-          return (
-            <li key={i} className="hover:bg-cal-muted w-full rounded-md transition">
-              <Link prefetch={false} href={`/${ch.slug}`} className="flex items-center justify-between">
-                <div className="flex items-center px-5 py-5">
-                  <div className="ms-3 inline-block truncate">
-                    <span className="text-default text-sm font-bold">{ch.name}</span>
-                    <span className="text-subtle block text-xs">
-                      {t("number_member", {
-                        count: memberCount,
-                      })}
-                    </span>
-                  </div>
-                </div>
-                <UserAvatarGroup
-                  className="mr-6"
-                  size="sm"
-                  truncateAfter={4}
-                  users={team.members.filter((mem) => mem.subteams?.includes(ch.slug) && mem.accepted)}
-                />
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    ) : (
-      <div className="stack-y-6" data-testid="event-types">
-        <div className="overflow-hidden rounded-sm border dark:border-gray-900">
-          <div className="text-muted p-8 text-center">
-            <h2 className="font-cal text-emphasis mb-2 text-3xl">{` ${t("org_no_teams_yet")}`}</h2>
-            <p className="text-emphasis mx-auto max-w-md">{t("org_no_teams_yet_description")}</p>
-          </div>
-        </div>
-      </div>
-    );
-
   const profileImageSrc = getOrgOrTeamAvatar(team);
 
   return (
@@ -165,7 +180,7 @@ function TeamPage({ team, considerUnpublished, isValidOrgDomain }: PageProps) {
         </div>
         {team.isOrganization ? (
           !teamOrOrgIsPrivate ? (
-            <SubTeams />
+            <SubTeams team={team} />
           ) : (
             <div className="w-full text-center">
               <h2 className="text-emphasis font-semibold">{t("you_cannot_see_teams_of_org")}</h2>
@@ -185,7 +200,13 @@ function TeamPage({ team, considerUnpublished, isValidOrgDomain }: PageProps) {
               ))}
             {!showMembers.isOn && team.eventTypes && team.eventTypes.length > 0 && (
               <div className="mx-auto max-w-3xl ">
-                <EventTypes eventTypes={team.eventTypes} />
+                <EventTypes
+                  eventTypes={team.eventTypes}
+                  isEmbed={isEmbed}
+                  queryParamsToForward={queryParamsToForward}
+                  team={team}
+                  isValidOrgDomain={isValidOrgDomain}
+                />
 
                 {/* Hide "Book a team member button when team is private or hideBookATeamMember is true" */}
                 {!team.hideBookATeamMember && !teamOrOrgIsPrivate && (

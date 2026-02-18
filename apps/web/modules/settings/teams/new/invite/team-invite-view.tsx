@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import posthog from "posthog-js";
-import React, { useEffect } from "react";
+import React, { Suspense, useEffect } from "react";
 
 import { useFlags } from "@calcom/web/modules/feature-flags/hooks/useFlags";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
@@ -21,7 +21,7 @@ type TeamInviteViewProps = {
   userEmail: string;
 };
 
-export const TeamInviteView = ({ userEmail }: TeamInviteViewProps) => {
+const TeamInviteViewInner = ({ userEmail }: TeamInviteViewProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { t } = useLocale();
@@ -124,5 +124,13 @@ export const TeamInviteView = ({ userEmail }: TeamInviteViewProps) => {
       {/* CSV Upload Modal */}
       <CSVUploadModal isOpen={isCSVModalOpen} onClose={() => setIsCSVModalOpen(false)} />
     </>
+  );
+};
+
+export const TeamInviteView = (props: TeamInviteViewProps) => {
+  return (
+    <Suspense>
+      <TeamInviteViewInner {...props} />
+    </Suspense>
   );
 };

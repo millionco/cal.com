@@ -100,9 +100,11 @@ type TUpdateObject = {
   locations?: LocationObject[];
 };
 
+const EMPTY_TEAMS: TTeams = [];
+
 const OnboardingPage = ({
   step,
-  teams = [],
+  teams = EMPTY_TEAMS,
   personalAccount,
   appMetadata,
   eventTypeGroups,

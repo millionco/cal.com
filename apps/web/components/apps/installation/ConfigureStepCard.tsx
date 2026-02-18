@@ -203,7 +203,7 @@ const ConfigureStepCardContent: FC<ConfigureStepCardProps> = (props) => {
 
   const mainForSubmitRef = useRef<HTMLButtonElement>(null);
   const [updatedEventTypesStatus, setUpdatedEventTypesStatus] = useState<TUpdatedEventTypesStatus>(
-    eventTypeGroups.reduce((arr: Array<{ id: number; updated: boolean }[]>, field) => {
+    () => eventTypeGroups.reduce((arr: Array<{ id: number; updated: boolean }[]>, field) => {
       const selectedEventTypes = field.eventTypes
         .filter((eventType) => eventType.selected)
         .map((eventType) => ({ id: eventType.id as number, updated: false }));

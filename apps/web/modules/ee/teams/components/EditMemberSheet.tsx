@@ -172,13 +172,13 @@ export function EditMemberSheet({
   const appList = (connectedApps || []).map(({ logo, name, externalId }) => {
     return logo ? (
       externalId ? (
-        <div className="ltr:mr-2 rtl:ml-2 ">
+        <div key={name} className="ltr:mr-2 rtl:ml-2 ">
           <Tooltip content={externalId}>
             <img className="h-5 w-5" src={logo} alt={`${name} logo`} />
           </Tooltip>
         </div>
       ) : (
-        <div className="ltr:mr-2 rtl:ml-2">
+        <div key={name} className="ltr:mr-2 rtl:ml-2">
           <img className="h-5 w-5" src={logo} alt={`${name} logo`} />
         </div>
       )

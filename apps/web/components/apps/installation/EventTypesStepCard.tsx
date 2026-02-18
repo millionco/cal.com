@@ -47,6 +47,7 @@ const EventTypeCard: FC<EventTypeCardProps> = ({
       : [length];
   return (
     <div
+      role="presentation"
       data-testid={`select-event-type-${id}`}
       className="hover:bg-cal-muted min-h-20 box-border flex w-full cursor-pointer select-none items-center space-x-4 px-4 py-3"
       onClick={() => handleSelect()}>

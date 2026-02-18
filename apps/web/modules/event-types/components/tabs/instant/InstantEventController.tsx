@@ -274,6 +274,19 @@ export default function InstantEventController({
   );
 }
 
+const NewWebhookButton = ({ onCreateNew }: { onCreateNew: () => void }) => {
+  const { t } = useLocale();
+  return (
+    <Button
+      color="secondary"
+      data-testid="new_webhook"
+      StartIcon="plus"
+      onClick={onCreateNew}>
+      {t("new_webhook")}
+    </Button>
+  );
+};
+
 const InstantMeetingWebhooks = ({ eventType }: { eventType: EventTypeSetup }) => {
   const { t } = useLocale();
   const utils = trpc.useUtils();
@@ -341,19 +354,6 @@ const InstantMeetingWebhooks = ({ eventType }: { eventType: EventTypeSetup }) =>
     });
   };
 
-  const NewWebhookButton = () => {
-    const { t } = useLocale();
-    return (
-      <Button
-        color="secondary"
-        data-testid="new_webhook"
-        StartIcon="plus"
-        onClick={() => setCreateModalOpen(true)}>
-        {t("new_webhook")}
-      </Button>
-    );
-  };
-
   const { shouldLockDisableProps, isChildrenManagedEventType, isManagedEventType } = useLockedFieldsManager({
     eventType,
     formMethods,
@@ -405,7 +405,7 @@ const InstantMeetingWebhooks = ({ eventType }: { eventType: EventTypeSetup }) =>
                         {t("locked_by_admin")}
                       </Button>
                     ) : (
-                      <NewWebhookButton />
+                      <NewWebhookButton onCreateNew={() => setCreateModalOpen(true)} />
                     )
                   }
                 />

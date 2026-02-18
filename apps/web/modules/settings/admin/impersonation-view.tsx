@@ -2,7 +2,7 @@
 
 import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
-import { useRef, useEffect, useState } from "react";
+import { Suspense, useRef, useEffect, useState } from "react";
 
 import { WEBAPP_URL } from "@calcom/lib/constants";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
@@ -13,7 +13,7 @@ import { TextField } from "@calcom/ui/components/form";
 
 import RecentImpersonationsList from "../../../components/settings/admin/RecentImpersonationsList";
 
-const ImpersonationView = () => {
+const ImpersonationViewInner = () => {
   const { t } = useLocale();
   const usernameRef = useRef<HTMLInputElement>(null);
   const searchParams = useSearchParams();
@@ -78,6 +78,14 @@ const ImpersonationView = () => {
       </PanelCard>
       <RecentImpersonationsList key={refreshKey} onImpersonate={handleQuickImpersonate} />
     </div>
+  );
+};
+
+const ImpersonationView = () => {
+  return (
+    <Suspense>
+      <ImpersonationViewInner />
+    </Suspense>
   );
 };
 

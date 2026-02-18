@@ -13,7 +13,9 @@ interface DataTableSkeletonProps {
   columnWidths?: number[];
 }
 
-export function DataTableSkeleton({ columns, rows = 10, columnWidths = [] }: DataTableSkeletonProps) {
+const EMPTY_COLUMN_WIDTHS: number[] = [];
+
+export function DataTableSkeleton({ columns, rows = 10, columnWidths = EMPTY_COLUMN_WIDTHS }: DataTableSkeletonProps) {
   return (
     <div
       className="grid h-[75dvh]"

@@ -97,7 +97,7 @@ export function AdvancedPermissionGroup({
             setIsExpanded(!isExpanded);
           }
         }}>
-        <div className="flex items-center gap-1.5" onClick={() => setIsExpanded(!isExpanded)}>
+        <div role="presentation" className="flex items-center gap-1.5" onClick={() => setIsExpanded(!isExpanded)}>
           <ChevronRightIcon
             className={classNames(
               "h-4 w-4 transition-transform",
@@ -113,11 +113,13 @@ export function AdvancedPermissionGroup({
             disabled={disabled}
           />
           <span
+            role="presentation"
             className="text-default cursor-pointer text-sm font-medium leading-none"
             onClick={() => setIsExpanded(!isExpanded)}>
             {t(resourceConfig?._resource?.i18nKey || "")}
           </span>
           <span
+            role="presentation"
             className="text-muted cursor-pointer text-sm font-medium leading-none"
             onClick={() => setIsExpanded(!isExpanded)}>
             {t("all_permissions")}
@@ -126,8 +128,9 @@ export function AdvancedPermissionGroup({
       </button>
       {isExpanded && !isAllResources && (
         <div
+          role="presentation"
           className="bg-default border-muted m-1 flex flex-col gap-2.5 rounded-xl border p-3"
-          onClick={(e) => e.stopPropagation()} // Stop clicks in the permission list from affecting parent
+          onClick={(e) => e.stopPropagation()}
         >
           {resourceConfig &&
             Object.entries(resourceConfig).map(([action, actionConfig]) => {
@@ -155,8 +158,9 @@ export function AdvancedPermissionGroup({
                     disabled={disabled}
                   />
                   <div
+                    role="presentation"
                     className="flex items-center gap-2"
-                    onClick={(e) => e.stopPropagation()} // Stop label clicks from affecting parent
+                    onClick={(e) => e.stopPropagation()}
                   >
                     <Label htmlFor={permission} className="mb-0">
                       <span className={classNames(isAutoEnabled && "text-muted-foreground")}>

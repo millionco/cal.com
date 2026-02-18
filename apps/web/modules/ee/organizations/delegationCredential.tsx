@@ -278,6 +278,15 @@ function DelegationFormFields({
   );
 }
 
+const AddDwDButton = ({ onClick }: { onClick: () => void }) => {
+  const { t } = useLocale();
+  return (
+    <Button type="button" color="secondary" StartIcon="plus" className="mt-6" onClick={onClick}>
+      {t("add_delegation_credential")}
+    </Button>
+  );
+};
+
 function DelegationCredentialList() {
   const { t } = useLocale();
   const utils = trpc.useContext();
@@ -381,14 +390,6 @@ function DelegationCredentialList() {
     setCreateEditDialog({ isOpen: false, delegation: null });
   };
 
-  const AddDwDButton = () => {
-    return (
-      <Button type="button" color="secondary" StartIcon="plus" className="mt-6" onClick={onCreateClick}>
-        {t("add_delegation_credential")}
-      </Button>
-    );
-  };
-
   if (isLoading || isLoadingWorkspacePlatforms) {
     return <SkeletonLoader />;
   }
@@ -420,7 +421,7 @@ function DelegationCredentialList() {
             )}
           </ul>
           {/* Disable till we thoroughly test multiple delegation credentials support */}
-          {/* <AddDwDButton /> */}
+          {/* <AddDwDButton onClick={onCreateClick} /> */}
         </>
       ) : (
         <EmptyScreen
@@ -428,7 +429,7 @@ function DelegationCredentialList() {
           headline={t("add_delegation_credential")}
           description={t("delegation_credential_description")}
           className="rounded-b-lg rounded-t-none border-t-0"
-          buttonRaw={<AddDwDButton />}
+          buttonRaw={<AddDwDButton onClick={onCreateClick} />}
         />
       )}
 

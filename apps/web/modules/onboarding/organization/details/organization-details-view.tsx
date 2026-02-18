@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import posthog from "posthog-js";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { Button } from "@calcom/ui/components/button";
@@ -29,36 +29,24 @@ const slugify = (text: string): string => {
     .replace(/^-+|-+$/g, ""); // Remove leading/trailing dashes
 };
 
-export const OrganizationDetailsView = ({ userEmail }: OrganizationDetailsViewProps) => {
+const OrganizationDetailsViewInner = ({ userEmail }: OrganizationDetailsViewProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { t } = useLocale();
   const { organizationDetails, setOrganizationDetails, selectedPlan, setSelectedPlan } = useOnboardingStore();
   const { isMigrationFlow, hasTeams } = useMigrationFlow();
 
-  const [organizationName, setOrganizationName] = useState("");
-  const [organizationLink, setOrganizationLink] = useState("");
-  const [organizationBio, setOrganizationBio] = useState("");
+  const [organizationName, setOrganizationName] = useState(organizationDetails.name);
+  const [organizationLink, setOrganizationLink] = useState(organizationDetails.link);
+  const [organizationBio, setOrganizationBio] = useState(organizationDetails.bio);
   const [isSlugValid, setIsSlugValid] = useState(false);
-  const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(false);
+  const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(!!organizationDetails.link);
 
-  // Ensure selectedPlan is set to "organization" when entering organization onboarding
   useEffect(() => {
     if (selectedPlan !== "organization") {
       setSelectedPlan("organization");
     }
   }, [selectedPlan, setSelectedPlan]);
-
-  // Load from store on mount
-  useEffect(() => {
-    setOrganizationName(organizationDetails.name);
-    setOrganizationLink(organizationDetails.link);
-    setOrganizationBio(organizationDetails.bio);
-    // If there's a pre-existing link, consider it manually set
-    if (organizationDetails.link) {
-      setIsSlugManuallyEdited(true);
-    }
-  }, [organizationDetails]);
 
   // Auto-populate slug from organization name (unless manually edited)
   useEffect(() => {
@@ -171,5 +159,13 @@ export const OrganizationDetailsView = ({ userEmail }: OrganizationDetailsViewPr
         bannerUrl={null}
       />
     </OnboardingLayout>
+  );
+};
+
+export const OrganizationDetailsView = (props: OrganizationDetailsViewProps) => {
+  return (
+    <Suspense>
+      <OrganizationDetailsViewInner {...props} />
+    </Suspense>
   );
 };

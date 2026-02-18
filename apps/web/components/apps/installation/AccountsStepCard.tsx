@@ -41,6 +41,8 @@ const AccountSelector: FC<AccountSelectorProps> = ({
   const [selected, setSelected] = useState(false);
   return (
     <div
+      role="button"
+      tabIndex={0}
       className={classNames(
         "hover:bg-cal-muted flex cursor-pointer flex-row items-center gap-2 p-1",
         (alreadyInstalled || loading) && "cursor-not-allowed",
@@ -51,6 +53,15 @@ const AccountSelector: FC<AccountSelectorProps> = ({
         if (!alreadyInstalled && !loading && onClick) {
           setSelected(true);
           onClick();
+        }
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          if (!alreadyInstalled && !loading && onClick) {
+            setSelected(true);
+            onClick();
+          }
         }
       }}>
       <Avatar

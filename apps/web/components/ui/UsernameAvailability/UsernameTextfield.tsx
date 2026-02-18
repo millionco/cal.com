@@ -1,8 +1,7 @@
 import classNames from "classnames";
-// eslint-disable-next-line no-restricted-imports
-import { noop } from "lodash";
+import noop from "lodash/noop";
 import { useSession } from "next-auth/react";
-import type { RefCallback } from "react";
+import type { Dispatch, RefCallback, SetStateAction } from "react";
 import { useEffect, useState } from "react";
 
 import { Dialog } from "@calcom/features/components/controlled-dialog";
@@ -18,6 +17,7 @@ import { CheckIcon } from "@coss/ui/icons";
 import { Tooltip } from "@calcom/ui/components/tooltip";
 
 import type { TRPCClientErrorLike } from "@trpc/client";
+import type { TFunction } from "i18next";
 
 interface ICustomUsernameProps {
   currentUsername: string | undefined;
@@ -28,6 +28,45 @@ interface ICustomUsernameProps {
   onSuccessMutation?: () => void;
   onErrorMutation?: (error: TRPCClientErrorLike<AppRouter>) => void;
 }
+
+const ActionButtons = ({
+  usernameIsAvailable,
+  currentUsername,
+  inputUsernameValue,
+  setOpenDialogSaveUsername,
+  t,
+  setInputUsernameValue,
+}: {
+  usernameIsAvailable: boolean;
+  currentUsername: string | undefined;
+  inputUsernameValue: string | undefined;
+  setOpenDialogSaveUsername: Dispatch<SetStateAction<boolean>>;
+  t: TFunction;
+  setInputUsernameValue: (value: string) => void;
+}) => {
+  return usernameIsAvailable && currentUsername !== inputUsernameValue ? (
+    <div className="relative bottom-[6px] me-2 ms-2 flex flex-row space-x-2">
+      <Button
+        type="button"
+        onClick={() => setOpenDialogSaveUsername(true)}
+        data-testid="update-username-btn">
+        {t("update")}
+      </Button>
+      <Button
+        type="button"
+        color="minimal"
+        onClick={() => {
+          if (currentUsername) {
+            setInputUsernameValue(currentUsername);
+          }
+        }}>
+        {t("cancel")}
+      </Button>
+    </div>
+  ) : (
+    <></>
+  );
+};
 
 const UsernameTextfield = (props: ICustomUsernameProps & Partial<React.ComponentProps<typeof TextField>>) => {
   const { t } = useLocale();
@@ -43,32 +82,31 @@ const UsernameTextfield = (props: ICustomUsernameProps & Partial<React.Component
     onErrorMutation,
     ...rest
   } = props;
-  const [usernameIsAvailable, setUsernameIsAvailable] = useState(false);
-  const [markAsError, setMarkAsError] = useState(false);
+  const [usernameStatus, setUsernameStatus] = useState({ available: false, error: false });
   const [openDialogSaveUsername, setOpenDialogSaveUsername] = useState(false);
 
-  // debounce the username input, set the delay to 600ms to be consistent with signup form
   const debouncedUsername = useDebounce(inputUsernameValue, 600);
 
   useEffect(() => {
     async function checkUsername(username: string | undefined) {
       if (!username) {
-        setUsernameIsAvailable(false);
-        setMarkAsError(false);
+        setUsernameStatus({ available: false, error: false });
         return;
       }
 
       if (currentUsername !== username) {
         const { data } = await fetchUsername(username, null);
-        setMarkAsError(!data.available);
-        setUsernameIsAvailable(data.available);
+        setUsernameStatus({ available: data.available, error: !data.available });
       } else {
-        setUsernameIsAvailable(false);
+        setUsernameStatus({ available: false, error: false });
       }
     }
 
     checkUsername(debouncedUsername);
   }, [debouncedUsername, currentUsername]);
+
+  const usernameIsAvailable = usernameStatus.available;
+  const markAsError = usernameStatus.error;
 
   const updateUsernameMutation = trpc.viewer.me.updateProfile.useMutation({
     onSuccess: async () => {
@@ -81,31 +119,6 @@ const UsernameTextfield = (props: ICustomUsernameProps & Partial<React.Component
       onErrorMutation && onErrorMutation(error);
     },
   });
-
-  const ActionButtons = () => {
-    return usernameIsAvailable && currentUsername !== inputUsernameValue ? (
-      <div className="relative bottom-[6px] me-2 ms-2 flex flex-row space-x-2">
-        <Button
-          type="button"
-          onClick={() => setOpenDialogSaveUsername(true)}
-          data-testid="update-username-btn">
-          {t("update")}
-        </Button>
-        <Button
-          type="button"
-          color="minimal"
-          onClick={() => {
-            if (currentUsername) {
-              setInputUsernameValue(currentUsername);
-            }
-          }}>
-          {t("cancel")}
-        </Button>
-      </div>
-    ) : (
-      <></>
-    );
-  };
 
   const updateUsername = async () => {
     updateUsernameMutation.mutate({
@@ -152,14 +165,28 @@ const UsernameTextfield = (props: ICustomUsernameProps & Partial<React.Component
           )}
         </div>
         <div className="mt-7 hidden md:inline">
-          <ActionButtons />
+          <ActionButtons
+            usernameIsAvailable={usernameIsAvailable}
+            currentUsername={currentUsername}
+            inputUsernameValue={inputUsernameValue}
+            setOpenDialogSaveUsername={setOpenDialogSaveUsername}
+            t={t}
+            setInputUsernameValue={setInputUsernameValue}
+          />
         </div>
       </div>
       {markAsError && <p className="mt-1 text-xs text-red-500">{t("username_already_taken")}</p>}
 
       {usernameIsAvailable && currentUsername !== inputUsernameValue && (
         <div className="mt-2 flex justify-end md:hidden">
-          <ActionButtons />
+          <ActionButtons
+            usernameIsAvailable={usernameIsAvailable}
+            currentUsername={currentUsername}
+            inputUsernameValue={inputUsernameValue}
+            setOpenDialogSaveUsername={setOpenDialogSaveUsername}
+            t={t}
+            setInputUsernameValue={setInputUsernameValue}
+          />
         </div>
       )}
       <Dialog open={openDialogSaveUsername}>

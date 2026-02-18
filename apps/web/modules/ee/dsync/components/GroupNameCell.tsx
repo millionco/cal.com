@@ -88,13 +88,20 @@ const GroupNameCell = ({ groupNames, teamId, directoryId }: GroupNameCellProps) 
         size="lg"
         className={classNames(!showTextInput && "hover:bg-emphasis", "min-h-8 h-auto py-2")}>
         <div
+          role="button"
+          tabIndex={0}
           className="flex items-center space-x-1"
           onClick={() => {
             if (!showTextInput) setShowTextInput(true);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              if (!showTextInput) setShowTextInput(true);
+            }
           }}>
           {showTextInput ? (
             <TextField
-              autoFocus
               className="mb-0 h-6"
               onBlur={() => {
                 if (!newGroupName) setShowTextInput(false);

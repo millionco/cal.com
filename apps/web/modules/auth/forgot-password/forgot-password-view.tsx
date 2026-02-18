@@ -1,7 +1,6 @@
 "use client";
 
-// eslint-disable-next-line no-restricted-imports
-import { debounce } from "lodash";
+import debounce from "lodash/debounce";
 import Link from "next/link";
 import type { CSSProperties, SyntheticEvent } from "react";
 import React from "react";
@@ -14,6 +13,20 @@ import AuthContainer from "@components/ui/AuthContainer";
 
 export type PageProps = {
   csrfToken?: string;
+};
+
+const Success = ({ email, error }: { email: string; error: { message: string } | null }) => {
+  const { t } = useLocale();
+  return (
+    <div className="stack-y-6 text-sm leading-normal ">
+      <p className="">{t("password_reset_email", { email })}</p>
+      <p className="">{t("password_reset_leading")}</p>
+      {error && <p className="text-center text-red-600">{error.message}</p>}
+      <Button color="secondary" className="w-full justify-center" href="/auth/login">
+        {t("back_to_signin")}
+      </Button>
+    </div>
+  );
 };
 
 export default function ForgotPassword(props: PageProps) {
@@ -74,19 +87,6 @@ export default function ForgotPassword(props: PageProps) {
     await debouncedHandleSubmitPasswordRequest({ email });
   };
 
-  const Success = () => {
-    return (
-      <div className="stack-y-6 text-sm leading-normal ">
-        <p className="">{t("password_reset_email", { email })}</p>
-        <p className="">{t("password_reset_leading")}</p>
-        {error && <p className="text-center text-red-600">{error.message}</p>}
-        <Button color="secondary" className="w-full justify-center" href="/auth/login">
-          {t("back_to_signin")}
-        </Button>
-      </div>
-    );
-  };
-
   return (
     <AuthContainer
       showLogo
@@ -100,7 +100,7 @@ export default function ForgotPassword(props: PageProps) {
           </>
         )
       }>
-      {success && <Success />}
+      {success && <Success email={email} error={error} />}
       {!success && (
         <>
           <div className="stack-y-6">{error && <p className="text-red-600">{error.message}</p>}</div>

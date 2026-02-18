@@ -100,8 +100,16 @@ function CategoryTab({ selectedCategory, categories, searchText, onCategoryChang
         onScroll={(e) => calculateScroll(e)}
         ref={ref}>
         <li
+          role="button"
+          tabIndex={0}
           onClick={() => {
             onCategoryChange(null);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onCategoryChange(null);
+            }
           }}
           className={classNames(
             selectedCategory === null ? "bg-emphasis text-default" : "bg-cal-muted text-emphasis",
@@ -111,12 +119,24 @@ function CategoryTab({ selectedCategory, categories, searchText, onCategoryChang
         </li>
         {categories.map((cat, pos) => (
           <li
+            role="button"
+            tabIndex={0}
             key={pos}
             onClick={() => {
               if (selectedCategory === cat) {
                 onCategoryChange(null);
               } else {
                 onCategoryChange(cat);
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                if (selectedCategory === cat) {
+                  onCategoryChange(null);
+                } else {
+                  onCategoryChange(cat);
+                }
               }
             }}
             className={classNames(

@@ -10,7 +10,7 @@ import { Segment } from "./Segment";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import type { AttributesQueryValue } from "@calcom/lib/raqb/types";
 import { Label, SettingsToggle } from "@calcom/ui/components/form";
-import { type ComponentProps, type Dispatch, type SetStateAction, useMemo } from "react";
+import type { ComponentProps, Dispatch, SetStateAction } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 import type { Options } from "react-select";
 import { AddMembersWithSwitchWebWrapper } from "./AddMembersWithSwitchWebWrapper";
@@ -52,10 +52,12 @@ const sortByLabel = (a: ReturnType<typeof mapUserToValue>, b: ReturnType<typeof 
   return 0;
 };
 
+const EMPTY_OPTIONS: Options<CheckedSelectOption> = [];
+
 const CheckedHostField = ({
   labelText,
   placeholder,
-  options = [],
+  options = EMPTY_OPTIONS,
   isFixed,
   value,
   onChange,
@@ -359,10 +361,7 @@ const AddMembersWithSwitchWrapper = ({
   containerClassName?: string;
 }) => {
   const isPlatform = useIsPlatform();
-  const AddMembersWithSwitchWrapped = useMemo(
-    () => (isPlatform ? AddMembersWithSwitchPlatformWrapper : AddMembersWithSwitchWebWrapper),
-    [isPlatform]
-  );
+  const AddMembersWithSwitchWrapped = isPlatform ? AddMembersWithSwitchPlatformWrapper : AddMembersWithSwitchWebWrapper;
   return (
     <div className="rounded-md">
       <div className={`flex flex-col rounded-md pb-2 pt-6 ${containerClassName}`}>

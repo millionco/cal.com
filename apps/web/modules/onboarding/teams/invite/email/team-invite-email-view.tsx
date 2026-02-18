@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter, useSearchParams } from "next/navigation";
-import React, { useEffect } from "react";
+import React, { Suspense, useEffect } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { z } from "zod";
 
@@ -30,7 +30,7 @@ type FormValues = {
   }[];
 };
 
-export const TeamInviteEmailView = ({ userEmail }: TeamInviteEmailViewProps) => {
+const TeamInviteEmailViewInner = ({ userEmail }: TeamInviteEmailViewProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { t, i18n } = useLocale();
@@ -193,5 +193,13 @@ export const TeamInviteEmailView = ({ userEmail }: TeamInviteEmailViewProps) => 
       {/* Right column - Browser view */}
       <OnboardingInviteBrowserView teamName={teamDetails.name} watchedInvites={watchedInvites} />
     </OnboardingLayout>
+  );
+};
+
+export const TeamInviteEmailView = (props: TeamInviteEmailViewProps) => {
+  return (
+    <Suspense>
+      <TeamInviteEmailViewInner {...props} />
+    </Suspense>
   );
 };

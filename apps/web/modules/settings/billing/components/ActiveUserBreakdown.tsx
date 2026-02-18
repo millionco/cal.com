@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 
 import dayjs from "@calcom/dayjs";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
@@ -68,9 +68,11 @@ function ActiveUserBreakdownContent({ data, teamId }: { data: BreakdownData; tea
 
   const { activeUsers, totalMembers, activeHosts, activeAttendees, periodStart, periodEnd } = data;
 
-  useEffect(() => {
+  const prevActiveUsersRef = useRef(activeUsers);
+  if (activeUsers !== prevActiveUsersRef.current) {
+    prevActiveUsersRef.current = activeUsers;
     setCurrentPage(0);
-  }, [activeUsers]);
+  }
 
   const totalPages = Math.ceil(activeUsers.length / PAGE_SIZE);
   const paginatedUsers = activeUsers.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
@@ -135,7 +137,7 @@ function ActiveUserBreakdownContent({ data, teamId }: { data: BreakdownData; tea
                 <Button
                   color="secondary"
                   size="sm"
-                  onClick={() => setCurrentPage(currentPage - 1)}
+                  onClick={() => setCurrentPage((prev) => prev - 1)}
                   disabled={currentPage === 0}
                   StartIcon="arrow-left">
                   {t("previous")}
@@ -143,7 +145,7 @@ function ActiveUserBreakdownContent({ data, teamId }: { data: BreakdownData; tea
                 <Button
                   color="secondary"
                   size="sm"
-                  onClick={() => setCurrentPage(currentPage + 1)}
+                  onClick={() => setCurrentPage((prev) => prev + 1)}
                   disabled={currentPage >= totalPages - 1}
                   EndIcon="arrow-right">
                   {t("next")}

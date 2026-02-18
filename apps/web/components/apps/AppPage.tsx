@@ -322,7 +322,7 @@ export const AppPage = ({
                 <div
                   key={`iframe-${index}`}
                   className="mr-4 max-h-full min-h-[315px] min-w-[90%] max-w-full snap-center overflow-hidden rounded-md last:mb-0 lg:mb-4 lg:mr-0 [&_iframe]:h-full [&_iframe]:min-h-[315px] [&_iframe]:w-full">
-                  <iframe allowFullScreen {...descriptionItem.iframe} />
+                  <iframe allowFullScreen title="App content" {...descriptionItem.iframe} />
                 </div>
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element -- external app screenshots with unknown dimensions

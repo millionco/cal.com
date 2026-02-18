@@ -21,6 +21,19 @@ import { WebhookForm } from "~/webhooks/components";
 import EventTypeWebhookListItem from "~/webhooks/components/EventTypeWebhookListItem";
 import type { TWebhook, WebhookFormSubmitData } from "~/webhooks/components/WebhookForm";
 
+const NewWebhookButton = ({ onCreateNew }: { onCreateNew: () => void }) => {
+  const { t } = useLocale();
+  return (
+    <Button
+      color="secondary"
+      data-testid="new_webhook"
+      StartIcon="plus"
+      onClick={onCreateNew}>
+      {t("new_webhook")}
+    </Button>
+  );
+};
+
 export const EventWebhooksTab = ({ eventType }: Pick<EventTypeSetupProps, "eventType">) => {
   const { t } = useLocale();
 
@@ -93,19 +106,6 @@ export const EventWebhooksTab = ({ eventType }: Pick<EventTypeSetupProps, "event
     });
   };
 
-  const NewWebhookButton = () => {
-    const { t } = useLocale();
-    return (
-      <Button
-        color="secondary"
-        data-testid="new_webhook"
-        StartIcon="plus"
-        onClick={() => setCreateModalOpen(true)}>
-        {t("new_webhook")}
-      </Button>
-    );
-  };
-
   const { shouldLockDisableProps, isChildrenManagedEventType, isManagedEventType } = useLockedFieldsManager({
     eventType,
     translate: t,
@@ -159,7 +159,7 @@ export const EventWebhooksTab = ({ eventType }: Pick<EventTypeSetupProps, "event
                             {t("locked_by_team_admin")}
                           </Button>
                         ) : (
-                          <NewWebhookButton />
+                          <NewWebhookButton onCreateNew={() => setCreateModalOpen(true)} />
                         )}
                       </div>
 
@@ -207,7 +207,7 @@ export const EventWebhooksTab = ({ eventType }: Pick<EventTypeSetupProps, "event
                           {t("locked_by_team_admin")}
                         </Button>
                       ) : (
-                        <NewWebhookButton />
+                        <NewWebhookButton onCreateNew={() => setCreateModalOpen(true)} />
                       )
                     }
                   />

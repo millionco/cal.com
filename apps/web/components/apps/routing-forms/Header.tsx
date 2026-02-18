@@ -284,13 +284,20 @@ export function Header({
               onKeyDown={handleKeyDown}
               onBlur={handleTitleSubmit}
               className="text-default h-auto w-full whitespace-nowrap border-none p-0 text-sm font-semibold leading-none focus:ring-0"
-              autoFocus
             />
           ) : (
             <div className="group flex items-center gap-1">
               <span
+                role="button"
+                tabIndex={0}
                 className="text-default hover:bg-cal-muted min-w-0 cursor-pointer truncate whitespace-nowrap rounded px-1 text-sm font-semibold leading-none"
-                onClick={() => setIsEditing(true)}>
+                onClick={() => setIsEditing(true)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setIsEditing(true);
+                  }
+                }}>
                 {watchedName || "Loading..."}
               </span>
               <Button

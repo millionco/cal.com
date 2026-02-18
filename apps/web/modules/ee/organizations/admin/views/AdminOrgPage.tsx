@@ -262,12 +262,13 @@ const DeleteOrgDialog = ({
 };
 
 async function invalidateQueries(utils: ReturnType<typeof trpc.useUtils>, data: { orgId: number }) {
-  await utils.viewer.organizations.adminGetAll.invalidate();
-  await utils.viewer.organizations.adminGet.invalidate({
-    id: data.orgId,
-  });
-  // Due to some super weird reason, just invalidate doesn't work, so do refetch as well.
-  await utils.viewer.organizations.adminGet.refetch({
-    id: data.orgId,
-  });
+  await Promise.all([
+    utils.viewer.organizations.adminGetAll.invalidate(),
+    utils.viewer.organizations.adminGet.invalidate({
+      id: data.orgId,
+    }),
+    utils.viewer.organizations.adminGet.refetch({
+      id: data.orgId,
+    }),
+  ]);
 }

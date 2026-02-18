@@ -64,6 +64,84 @@ interface BookingActionsDropdownProps {
   context: "list" | "details";
 }
 
+const NoShowAttendeesDialog = ({
+  bookingUid,
+  attendees,
+  setIsOpen,
+  isOpen,
+}: {
+  bookingUid: string;
+  attendees: Array<{
+    name: string;
+    email: string;
+    id: number;
+    noShow: boolean;
+    phoneNumber: string | null;
+  }>;
+  setIsOpen: (open: boolean) => void;
+  isOpen: boolean;
+}) => {
+  const { t } = useLocale();
+  const utils = trpc.useUtils();
+  const [noShowAttendees, setNoShowAttendees] = useState<
+    Array<{
+      email: string;
+      noShow: boolean;
+    }>
+  >(() => attendees.map((attendee) => ({ email: attendee.email, noShow: attendee.noShow })));
+
+  const noShowMutation = trpc.viewer.loggedInViewerRouter.markNoShow.useMutation({
+    onSuccess: async (data) => {
+      showToast(data.message, "success");
+      setIsOpen(false);
+      await utils.viewer.bookings.invalidate();
+    },
+    onError: (err) => {
+      showToast(err.message, "error");
+    },
+  });
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogContent title={t("mark_as_no_show")} enableOverflow>
+        <div className="stack-y-2">
+          {attendees.map((attendee, index) => (
+            <label key={attendee.email} className="flex items-center space-x-2">
+              <input
+                type="checkbox"
+                checked={noShowAttendees[index]?.noShow || false}
+                onChange={(e) => {
+                  const newNoShowAttendees = [...noShowAttendees];
+                  newNoShowAttendees[index] = {
+                    email: attendee.email,
+                    noShow: e.target.checked,
+                  };
+                  setNoShowAttendees(newNoShowAttendees);
+                }}
+              />
+              <span>
+                {attendee.name} ({attendee.email})
+              </span>
+            </label>
+          ))}
+        </div>
+        <DialogFooter>
+          <DialogClose />
+          <Button
+            onClick={() => {
+              noShowMutation.mutate({
+                bookingUid,
+                attendees: noShowAttendees,
+              });
+            }}>
+            {t("confirm")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
 export function BookingActionsDropdown({
   booking,
   size = "base",
@@ -331,82 +409,6 @@ export function BookingActionsDropdown({
   const reportActionWithHandler = {
     ...reportAction,
     onClick: () => setIsOpenReportDialog(true),
-  };
-
-  const NoShowAttendeesDialog = ({
-    bookingUid,
-    attendees,
-    setIsOpen,
-    isOpen,
-  }: {
-    bookingUid: string;
-    attendees: Array<{
-      name: string;
-      email: string;
-      id: number;
-      noShow: boolean;
-      phoneNumber: string | null;
-    }>;
-    setIsOpen: (open: boolean) => void;
-    isOpen: boolean;
-  }) => {
-    const [noShowAttendees, setNoShowAttendees] = useState<
-      Array<{
-        email: string;
-        noShow: boolean;
-      }>
-    >(attendees.map((attendee) => ({ email: attendee.email, noShow: attendee.noShow })));
-
-    const noShowMutation = trpc.viewer.loggedInViewerRouter.markNoShow.useMutation({
-      onSuccess: async (data) => {
-        showToast(data.message, "success");
-        setIsOpen(false);
-        await utils.viewer.bookings.invalidate();
-      },
-      onError: (err) => {
-        showToast(err.message, "error");
-      },
-    });
-
-    return (
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent title={t("mark_as_no_show")} enableOverflow>
-          <div className="stack-y-2">
-            {attendees.map((attendee, index) => (
-              <label key={attendee.email} className="flex items-center space-x-2">
-                <input
-                  type="checkbox"
-                  checked={noShowAttendees[index]?.noShow || false}
-                  onChange={(e) => {
-                    const newNoShowAttendees = [...noShowAttendees];
-                    newNoShowAttendees[index] = {
-                      email: attendee.email,
-                      noShow: e.target.checked,
-                    };
-                    setNoShowAttendees(newNoShowAttendees);
-                  }}
-                />
-                <span>
-                  {attendee.name} ({attendee.email})
-                </span>
-              </label>
-            ))}
-          </div>
-          <DialogFooter>
-            <DialogClose />
-            <Button
-              onClick={() => {
-                noShowMutation.mutate({
-                  bookingUid,
-                  attendees: noShowAttendees,
-                });
-              }}>
-              {t("confirm")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    );
   };
 
   const parsedBooking = {
