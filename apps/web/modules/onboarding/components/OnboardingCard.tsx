@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, LazyMotion, domAnimation, m } from "framer-motion";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -42,9 +42,10 @@ export const OnboardingCard = ({
   };
 
   return (
+    <LazyMotion features={domAnimation}>
     <div className="relative flex h-full min-h-0 w-full flex-col">
       <AnimatePresence mode="wait">
-        <motion.div
+        <m.div
           key={pathname}
           className="flex h-full min-h-0 w-full flex-col"
           variants={containerVariants}
@@ -77,7 +78,7 @@ export const OnboardingCard = ({
               children
             )}
           </div>
-        </motion.div>
+        </m.div>
       </AnimatePresence>
 
       {/* Footer */}
@@ -89,5 +90,6 @@ export const OnboardingCard = ({
         <div className="mt-4 flex w-full items-center justify-start py-2">{footer}</div>
       )}
     </div>
+    </LazyMotion>
   );
 };

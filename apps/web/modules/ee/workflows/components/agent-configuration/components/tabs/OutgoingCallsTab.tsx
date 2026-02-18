@@ -20,10 +20,12 @@ interface OutgoingCallsTabProps {
   trigger?: WorkflowTriggerEvents;
 }
 
+const EMPTY_EVENT_TYPE_OPTIONS: Option[] = [];
+
 export function OutgoingCallsTab({
   outboundAgentForm,
   readOnly = false,
-  eventTypeOptions = [],
+  eventTypeOptions = EMPTY_EVENT_TYPE_OPTIONS,
   trigger,
 }: OutgoingCallsTabProps) {
   const [isVoiceDialogOpen, setIsVoiceDialogOpen] = useState(false);

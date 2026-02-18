@@ -23,13 +23,15 @@ interface TestPhoneCallDialogProps {
   outboundEventTypeId?: number | null;
 }
 
+const EMPTY_EVENT_TYPE_IDS: number[] = [];
+
 export function TestPhoneCallDialog({
   open,
   onOpenChange,
   agentId,
   teamId,
   form,
-  eventTypeIds = [],
+  eventTypeIds = EMPTY_EVENT_TYPE_IDS,
   outboundEventTypeId,
 }: TestPhoneCallDialogProps) {
   const { t } = useLocale();

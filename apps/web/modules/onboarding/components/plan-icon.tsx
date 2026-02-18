@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, LazyMotion, domAnimation, m } from "framer-motion";
 
 import { Icon, type IconName } from "@calcom/ui/components/icon";
 
@@ -17,6 +17,41 @@ const TEAM_ICON_POSITIONS = [
   { ringIndex: 3, angle: 180 }, // Bottom of largest ring
 ];
 
+function IconContainer({
+  variant,
+  icon,
+}: {
+  variant: "single" | "organization" | "team";
+  icon: IconName;
+}) {
+  return (
+    <div
+      className="bg-default absolute left-1/2 top-1/2 flex h-[80px] w-[80px] -translate-x-1/2 -translate-y-1/2 items-center justify-center overflow-clip rounded-full"
+      style={{
+        background: "linear-gradient(to bottom, var(--cal-bg, #ffffff), var(--cal-bg-muted, #f7f7f7))",
+        boxShadow:
+          "0px 2.818px 5.635px 0px var(--cal-border-subtle), 0px 0px 0px 0.704px var(--cal-border), 0px 0.704px 3.522px -2.818px rgba(0, 0, 0, 0.3)",
+      }}>
+      <div className="size-12 flex items-center justify-center">
+        <Icon
+          name={variant === "organization" ? "users" : icon}
+          size={32}
+          strokeWidth={1.75}
+          className="text-emphasis opacity-80"
+        />
+      </div>
+
+      <div
+        className="pointer-events-none absolute inset-0 rounded-full"
+        style={{
+          boxShadow: "0px 0.704px 0.423px 0px inset var(--cal-bg-inverted)",
+          opacity: 0.15,
+        }}
+      />
+    </div>
+  );
+}
+
 export function PlanIcon({
   icon,
   variant = "single",
@@ -26,36 +61,6 @@ export function PlanIcon({
   variant?: "single" | "organization" | "team";
   animationDirection?: "up" | "down";
 }) {
-  const renderIconContainer = () => {
-    return (
-      <div
-        className="bg-default absolute left-1/2 top-1/2 flex h-[80px] w-[80px] -translate-x-1/2 -translate-y-1/2 items-center justify-center overflow-clip rounded-full"
-        style={{
-          background: "linear-gradient(to bottom, var(--cal-bg, #ffffff), var(--cal-bg-muted, #f7f7f7))",
-          boxShadow:
-            "0px 2.818px 5.635px 0px var(--cal-border-subtle), 0px 0px 0px 0.704px var(--cal-border), 0px 0.704px 3.522px -2.818px rgba(0, 0, 0, 0.3)",
-        }}>
-        {/* Icon */}
-        <div className="size-12 flex items-center justify-center">
-          <Icon
-            name={variant === "organization" ? "users" : icon}
-            size={32}
-            strokeWidth={1.75}
-            className="text-emphasis opacity-80"
-          />
-        </div>
-
-        {/* Inner highlight/shine effect */}
-        <div
-          className="pointer-events-none absolute inset-0 rounded-full"
-          style={{
-            boxShadow: "0px 0.704px 0.423px 0px inset var(--cal-bg-inverted)",
-            opacity: 0.15,
-          }}
-        />
-      </div>
-    );
-  };
 
   const renderSmallUserIcon = (ringIndex: number, angle: number, index: number) => {
     const ringSize = RING_SIZES[ringIndex];
@@ -68,7 +73,7 @@ export function PlanIcon({
     const iconHalfSize = 20.25; // Half of 40.5px
 
     return (
-      <motion.div
+      <m.div
         key={`small-icon-${ringIndex}-${angle}`}
         initial={{
           opacity: 0,
@@ -104,11 +109,12 @@ export function PlanIcon({
             opacity: 0.15,
           }}
         />
-      </motion.div>
+      </m.div>
     );
   };
 
   return (
+    <LazyMotion features={domAnimation}>
     <div className="relative mx-auto h-[465px] w-[465px] shrink-0 overflow-visible">
       {/* Generate concentric rings centered on icon */}
       {RING_SIZES.map((size, index) => {
@@ -137,7 +143,8 @@ export function PlanIcon({
           : null}
       </AnimatePresence>
 
-      {renderIconContainer()}
+      <IconContainer variant={variant} icon={icon} />
     </div>
+    </LazyMotion>
   );
 }

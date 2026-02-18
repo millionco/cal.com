@@ -78,6 +78,8 @@ type SlotItemProps = {
   handleSlotClick?: (slot: Slot, isOverlapping: boolean) => void;
 };
 
+const EMPTY_UNAVAILABLE_TIME_SLOTS: string[] = [];
+
 const SlotItem = ({
   slot,
   seatsPerTimeSlot,
@@ -94,7 +96,7 @@ const SlotItem = ({
   watchedCfToken,
   handleSlotClick,
   onTentativeTimeSelect,
-  unavailableTimeSlots = [],
+  unavailableTimeSlots = EMPTY_UNAVAILABLE_TIME_SLOTS,
   confirmButtonDisabled,
   confirmStepClassNames,
 }: SlotItemProps) => {

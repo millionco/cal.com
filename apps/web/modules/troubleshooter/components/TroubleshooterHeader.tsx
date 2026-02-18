@@ -1,11 +1,37 @@
 import { useMemo } from "react";
 
+import type { Dayjs } from "@calcom/dayjs";
 import dayjs from "@calcom/dayjs";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { Button } from "@calcom/ui/components/button";
 import { ButtonGroup } from "@calcom/ui/components/buttonGroup";
 
 import { useTroubleshooterStore } from "@calcom/features/troubleshooter/store";
+
+function FormattedSelectedDateRange({
+  formattedMonth,
+  selectedDate,
+  endDate,
+  isSameYear,
+  isSameMonth,
+}: {
+  formattedMonth: Intl.DateTimeFormat;
+  selectedDate: Dayjs;
+  endDate: Dayjs;
+  isSameYear: boolean;
+  isSameMonth: boolean;
+}) {
+  return (
+    <h3 className="min-w-[150px] text-base font-semibold leading-4">
+      {formattedMonth.format(selectedDate.toDate())} {selectedDate.format("D")}
+      {!isSameYear && <span className="text-subtle">, {selectedDate.format("YYYY")} </span>}-{" "}
+      {!isSameMonth && formattedMonth.format(endDate.toDate())} {endDate.format("D")},{" "}
+      <span className="text-subtle">
+        {isSameYear ? selectedDate.format("YYYY") : endDate.format("YYYY")}
+      </span>
+    </h3>
+  );
+}
 
 export function TroubleshooterHeader({ extraDays, isMobile }: { extraDays: number; isMobile: boolean }) {
   const { t, i18n } = useLocale();
@@ -31,23 +57,17 @@ export function TroubleshooterHeader({ extraDays, isMobile }: { extraDays: numbe
     return selectedDate.format("YYYY") === endDate.format("YYYY");
   };
   const formattedMonth = new Intl.DateTimeFormat(i18n.language, { month: "short" });
-  const FormattedSelectedDateRange = () => {
-    return (
-      <h3 className="min-w-[150px] text-base font-semibold leading-4">
-        {formattedMonth.format(selectedDate.toDate())} {selectedDate.format("D")}
-        {!isSameYear() && <span className="text-subtle">, {selectedDate.format("YYYY")} </span>}-{" "}
-        {!isSameMonth() && formattedMonth.format(endDate.toDate())} {endDate.format("D")},{" "}
-        <span className="text-subtle">
-          {isSameYear() ? selectedDate.format("YYYY") : endDate.format("YYYY")}
-        </span>
-      </h3>
-    );
-  };
 
   return (
     <div className="border-default relative z-10 flex border-b px-5 py-4 ltr:border-l rtl:border-r">
       <div className="flex items-center gap-5 rtl:grow">
-        <FormattedSelectedDateRange />
+        <FormattedSelectedDateRange
+          formattedMonth={formattedMonth}
+          selectedDate={selectedDate}
+          endDate={endDate}
+          isSameYear={isSameYear()}
+          isSameMonth={isSameMonth()}
+        />
         <ButtonGroup>
           <Button
             className="group rtl:ml-1 rtl:rotate-180"

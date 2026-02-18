@@ -38,6 +38,8 @@ export const DateTargetSelector = ({ value, onChange }: DateTargetSelectorProps)
 
   const selectedOption = options.find((option) => option.value === value) || options[0];
 
+  const listboxId = "date-target-listbox";
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -46,12 +48,13 @@ export const DateTargetSelector = ({ value, onChange }: DateTargetSelectorProps)
           color="secondary"
           StartIcon="sliders-horizontal"
           role="combobox"
-          aria-expanded={open}>
+          aria-expanded={open}
+          aria-controls={listboxId}>
           <span className="sr-only">{selectedOption.label}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-64 p-0" align="end">
-        <Command>
+        <Command id={listboxId}>
           <CommandList>
             {options.map((option) => (
               <CommandItem

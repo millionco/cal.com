@@ -1,7 +1,7 @@
 "use client";
 
 import classNames from "classnames";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, LazyMotion, domAnimation, m } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
@@ -101,6 +101,7 @@ export const OnboardingOrganizationBrowserView = ({
   ];
 
   return (
+    <LazyMotion features={domAnimation}>
     <div
       ref={containerRef}
       className="bg-default border-subtle hidden h-full w-full flex-col overflow-hidden rounded-l-2xl border-y border-s xl:flex">
@@ -121,7 +122,7 @@ export const OnboardingOrganizationBrowserView = ({
       {/* Content */}
       <div className="bg-cal-muted h-full pl-11 pt-11">
         <AnimatePresence mode="wait">
-          <motion.div
+          <m.div
             key={pathname}
             className="bg-default border-muted flex h-full w-full flex-col overflow-hidden rounded-l-xl border-y border-s"
             variants={containerVariants}
@@ -195,9 +196,10 @@ export const OnboardingOrganizationBrowserView = ({
                 </div>
               ))}
             </div>
-          </motion.div>
+          </m.div>
         </AnimatePresence>
       </div>
     </div>
+    </LazyMotion>
   );
 };

@@ -644,12 +644,12 @@ const NewRoutingManager = ({
       <div>
         <span className="text-attention">
           <span>Continue with rerouting in the new</span>{" "}
-          <a
-            href="javascript:void(0)"
+          <button
+            type="button"
             className="text-attention underline"
             onClick={() => reroutingState.value?.reschedulerWindow?.focus()}>
             tab
-          </a>
+          </button>
         </span>
       </div>
     );
@@ -738,6 +738,48 @@ const RerouteDialogContentAndFooter = ({
       booking={booking}
     />
   );
+};
+
+const RerouteDialogFooter = ({
+  reroutingState,
+  setIsOpenDialog,
+  verifyRoute,
+}: {
+  reroutingState: { status: ReroutingStatusEnum };
+  setIsOpenDialog: (value: boolean) => void;
+  verifyRoute: () => void;
+}) => {
+  const { t } = useLocale();
+
+  if (reroutingState.status !== ReroutingStatusEnum.REROUTING_COMPLETE) {
+    return (
+      <DialogFooter>
+        <Button color="secondary" onClick={() => setIsOpenDialog(false)}>
+          {t("cancel")}
+        </Button>
+        <Button
+          onClick={verifyRoute}
+          data-testid="verify-new-route-button"
+          disabled={reroutingState.status === ReroutingStatusEnum.REROUTING_IN_PROGRESS}>
+          {t("verify_new_route")}
+        </Button>
+      </DialogFooter>
+    );
+  }
+
+  if (reroutingState.status === ReroutingStatusEnum.REROUTING_COMPLETE) {
+    return (
+      <DialogFooter>
+        <Button
+          onClick={() => {
+            setIsOpenDialog(false);
+          }}>
+          {t("close")}
+        </Button>
+      </DialogFooter>
+    );
+  }
+  return null;
 };
 
 const RerouteDialogContentAndFooterWithFormResponse = ({
@@ -832,41 +874,13 @@ const RerouteDialogContentAndFooterWithFormResponse = ({
           )}
         </div>
       </div>
-      {renderFooter()}
+      <RerouteDialogFooter
+        reroutingState={reroutingState}
+        setIsOpenDialog={setIsOpenDialog}
+        verifyRoute={verifyRoute}
+      />
     </div>
   );
-
-  function renderFooter() {
-    if (reroutingState.status !== ReroutingStatusEnum.REROUTING_COMPLETE) {
-      return (
-        <DialogFooter>
-          <Button color="secondary" onClick={() => setIsOpenDialog(false)}>
-            {t("cancel")}
-          </Button>
-          <Button
-            onClick={verifyRoute}
-            data-testid="verify-new-route-button"
-            disabled={reroutingState.status === ReroutingStatusEnum.REROUTING_IN_PROGRESS}>
-            {t("verify_new_route")}
-          </Button>
-        </DialogFooter>
-      );
-    }
-
-    if (reroutingState.status === ReroutingStatusEnum.REROUTING_COMPLETE) {
-      return (
-        <DialogFooter>
-          <Button
-            onClick={() => {
-              setIsOpenDialog(false);
-            }}>
-            {t("close")}
-          </Button>
-        </DialogFooter>
-      );
-    }
-    return null;
-  }
 };
 
 export const RerouteDialog = ({ isOpenDialog, setIsOpenDialog, booking }: RerouteDialogProps) => {

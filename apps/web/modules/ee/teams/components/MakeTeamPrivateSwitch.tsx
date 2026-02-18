@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { trpc } from "@calcom/trpc/react";
@@ -31,6 +31,11 @@ const MakeTeamPrivateSwitch = ({
   });
 
   const [isTeamPrivate, setTeamPrivate] = useState(isPrivate);
+  const prevIsPrivate = useRef(isPrivate);
+  if (prevIsPrivate.current !== isPrivate) {
+    prevIsPrivate.current = isPrivate;
+    setTeamPrivate(isPrivate);
+  }
 
   return (
     <>

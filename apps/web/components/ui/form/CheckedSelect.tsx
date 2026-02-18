@@ -13,9 +13,12 @@ type CheckedSelectOption = {
   disabled?: boolean;
 };
 
+const EMPTY_OPTIONS: CheckedSelectOption[] = [];
+const EMPTY_VALUE: readonly CheckedSelectOption[] = [];
+
 export const CheckedSelect = ({
-  options = [],
-  value = [],
+  options = EMPTY_OPTIONS,
+  value = EMPTY_VALUE,
   ...props
 }: Omit<Props<CheckedSelectOption, true>, "value" | "onChange"> & {
   value?: readonly CheckedSelectOption[];

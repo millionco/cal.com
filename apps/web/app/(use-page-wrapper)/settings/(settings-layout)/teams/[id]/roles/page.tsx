@@ -95,9 +95,13 @@ const Page = async ({
   params: Promise<{ id: string }>;
   searchParams: Record<string, string | string[] | undefined>;
 }) => {
-  const t = await getTranslate();
-  const session = await getServerSession({ req: buildLegacyRequest(await headers(), await cookies()) });
-  const { id: teamId } = await params;
+  const [t, session, { id: teamId }] = await Promise.all([
+    getTranslate(),
+    Promise.all([headers(), cookies()]).then(([h, c]) =>
+      getServerSession({ req: buildLegacyRequest(h, c) })
+    ),
+    params,
+  ]);
 
   if (!session?.user?.id) {
     return notFound();

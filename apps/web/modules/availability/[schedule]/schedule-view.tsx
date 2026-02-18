@@ -3,7 +3,7 @@
 import { revalidateAvailabilityList } from "app/(use-page-wrapper)/(main-nav)/availability/actions";
 import { revalidateSchedulePage } from "app/(use-page-wrapper)/availability/[schedule]/actions";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 
 import { AvailabilitySettings } from "@calcom/atoms/availability/AvailabilitySettings";
 import type { BulkUpdatParams } from "@calcom/features/eventtypes/components/BulkEditDefaultForEventsModal";
@@ -20,7 +20,7 @@ type PageProps = {
   travelSchedulesData: RouterOutputs["viewer"]["travelSchedules"]["get"];
 };
 
-export const AvailabilitySettingsWebWrapper = ({
+const AvailabilitySettingsWebWrapperInner = ({
   scheduleData: schedule,
   travelSchedulesData: travelSchedules,
 }: PageProps) => {
@@ -141,5 +141,13 @@ export const AvailabilitySettingsWebWrapper = ({
         handleBulkEditDialogToggle: handleBulkEditDialogToggle,
       }}
     />
+  );
+};
+
+export const AvailabilitySettingsWebWrapper = (props: PageProps) => {
+  return (
+    <Suspense>
+      <AvailabilitySettingsWebWrapperInner {...props} />
+    </Suspense>
   );
 };

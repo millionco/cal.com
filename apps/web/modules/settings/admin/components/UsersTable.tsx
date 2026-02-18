@@ -43,9 +43,12 @@ function UsersTable({ setSMSLockState }: Props) {
   return <LockStatusTable users={users} teams={teams} setSMSLockState={setSMSLockState} />;
 }
 
+const EMPTY_USERS: User[] = [];
+const EMPTY_TEAMS: Team[] = [];
+
 const LockStatusTable = ({
-  users = [],
-  teams = [],
+  users = EMPTY_USERS,
+  teams = EMPTY_TEAMS,
   setSMSLockState,
 }: {
   users?: User[];

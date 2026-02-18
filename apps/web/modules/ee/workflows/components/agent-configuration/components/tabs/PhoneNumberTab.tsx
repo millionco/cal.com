@@ -41,6 +41,8 @@ interface PhoneNumberTabProps {
   eventTypeIds?: number[];
 }
 
+const EMPTY_EVENT_TYPE_IDS: number[] = [];
+
 export function PhoneNumberTab({
   agentData,
   readOnly = false,
@@ -49,7 +51,7 @@ export function PhoneNumberTab({
   workflowId,
   isOrganization = false,
   form,
-  eventTypeIds = [],
+  eventTypeIds = EMPTY_EVENT_TYPE_IDS,
 }: PhoneNumberTabProps) {
   const { t } = useLocale();
   const utils = trpc.useUtils();

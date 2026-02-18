@@ -42,6 +42,8 @@ interface TranscriptEntry {
 
 type CallStatus = "idle" | "connecting" | "active" | "ended" | "error";
 
+const EMPTY_EVENT_TYPE_IDS: number[] = [];
+
 export function WebCallDialog({
   open,
   onOpenChange,
@@ -49,7 +51,7 @@ export function WebCallDialog({
   teamId,
   isOrganization = false,
   form,
-  eventTypeIds = [],
+  eventTypeIds = EMPTY_EVENT_TYPE_IDS,
   outboundEventTypeId,
 }: WebCallDialogProps) {
   const { t } = useLocale();

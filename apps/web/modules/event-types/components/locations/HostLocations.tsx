@@ -1,6 +1,7 @@
 "use client";
 
 import { useSession } from "next-auth/react";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFormContext } from "react-hook-form";
 import type { CSSObjectWithLabel } from "react-select";
@@ -113,12 +114,13 @@ const LocationInputDialog = ({
   const { t } = useLocale();
   const eventLocationType = locationOption ? getEventLocationType(locationOption.value) : null;
   const [inputValue, setInputValue] = useState(initialValue);
-
-  useEffect(() => {
-    if (isOpen) {
-      setInputValue(initialValue);
-    }
-  }, [isOpen, initialValue]);
+  const prevIsOpen = useRef(isOpen);
+  const prevInitialValue = useRef(initialValue);
+  if (isOpen && (isOpen !== prevIsOpen.current || initialValue !== prevInitialValue.current)) {
+    setInputValue(initialValue);
+  }
+  prevIsOpen.current = isOpen;
+  prevInitialValue.current = initialValue;
 
   const handleSave = () => {
     onSave(inputValue);
@@ -449,6 +451,13 @@ const useMassApplyDialogState = (isOpen: boolean) => {
   return { selectedType, setSelectedType, inputValue, setInputValue, reset };
 };
 
+const OptionWithIcon = ({ icon, label }: { icon?: string; label: string | null }) => (
+  <div className="flex items-center gap-3">
+    {icon && <img src={icon} alt="" className={`h-4 w-4 ${invertLogoOnDark(icon)}`} />}
+    <span>{label}</span>
+  </div>
+);
+
 const MassApplyLocationDialog = ({ isOpen, onClose, onApply, isApplying }: MassApplyLocationDialogProps) => {
   const { t } = useLocale();
   const { selectedType, setSelectedType, inputValue, setInputValue, reset } = useMassApplyDialogState(isOpen);
@@ -487,13 +496,6 @@ const MassApplyLocationDialog = ({ isOpen, onClose, onApply, isApplying }: MassA
   const selectValue = selectedOption
     ? { value: selectedOption.value, label: selectedTranslatedLabel, icon: selectedOption.icon }
     : null;
-
-  const OptionWithIcon = ({ icon, label }: { icon?: string; label: string | null }) => (
-    <div className="flex items-center gap-3">
-      {icon && <img src={icon} alt="" className={`h-4 w-4 ${invertLogoOnDark(icon)}`} />}
-      <span>{label}</span>
-    </div>
-  );
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
@@ -601,7 +603,7 @@ const useFetchMoreOnScroll = (
     const container = containerRef.current;
     if (!container) return;
 
-    container.addEventListener("scroll", handleScroll);
+    container.addEventListener("scroll", handleScroll, { passive: true });
     return () => container.removeEventListener("scroll", handleScroll);
   }, [handleScroll, containerRef]);
 };
@@ -826,9 +828,9 @@ const useMassApplyMutation = (
 const UpgradeBadge = () => {
   const { t } = useLocale();
   return (
-    <a href="/enterprise" className="hover:underline">
+    <Link href="/enterprise" className="hover:underline">
       <Badge variant="gray">{t("upgrade")}</Badge>
-    </a>
+    </Link>
   );
 };
 

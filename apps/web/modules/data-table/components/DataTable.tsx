@@ -181,6 +181,7 @@ export function DataTable<TData>({
                       <TableHeadLabel header={header} />
                       {Boolean(enableColumnResizing) && header.column.getCanResize() && (
                         <div
+                          role="separator"
                           onMouseDown={header.getResizeHandler()}
                           onTouchStart={header.getResizeHandler()}
                           className={classNames(

@@ -39,7 +39,10 @@ const LimitedChipsContainer = <Option, IsMulti extends boolean, Group extends Gr
   );
 };
 
-export const MultiDropdownSelect = ({ options = [], value = [], ...props }: Props) => {
+const EMPTY_OPTIONS: Props["options"] = [];
+const EMPTY_VALUE: Props["value"] = [];
+
+export const MultiDropdownSelect = ({ options = EMPTY_OPTIONS, value = EMPTY_VALUE, ...props }: Props) => {
   // const { t } = useLocale();
 
   return (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -35,7 +35,7 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>;
 
-export const OrganizationMigrateTeamsView = ({ userEmail }: OrganizationMigrateTeamsViewProps) => {
+const OrganizationMigrateTeamsViewInner = ({ userEmail }: OrganizationMigrateTeamsViewProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { t } = useLocale();
@@ -230,5 +230,13 @@ export const OrganizationMigrateTeamsView = ({ userEmail }: OrganizationMigrateT
         slug={organizationDetails.link}
       />
     </OnboardingLayout>
+  );
+};
+
+export const OrganizationMigrateTeamsView = (props: OrganizationMigrateTeamsViewProps) => {
+  return (
+    <Suspense>
+      <OrganizationMigrateTeamsViewInner {...props} />
+    </Suspense>
   );
 };

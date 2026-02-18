@@ -34,28 +34,17 @@ export const CreateNewTeamView = ({ userEmail }: CreateNewTeamViewProps) => {
   });
 
   const logoRef = useRef<HTMLInputElement>(null);
-  const [teamName, setTeamName] = useState("");
-  const [teamSlug, setTeamSlug] = useState("");
-  const [teamBio, setTeamBio] = useState("");
-  const [teamLogo, setTeamLogo] = useState<string>("");
+  const [teamName, setTeamName] = useState(teamDetails.name);
+  const [teamSlug, setTeamSlug] = useState(teamDetails.slug);
+  const [teamBio, setTeamBio] = useState(teamDetails.bio);
+  const [teamLogo, setTeamLogo] = useState<string>(teamBrand.logo || "");
   const [isSlugValid, setIsSlugValid] = useState(false);
-  const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(false);
+  const [isSlugManuallyEdited, setIsSlugManuallyEdited] = useState(!!teamDetails.slug);
 
-  // Reset onboarding store when entering the team creation flow from settings
   useEffect(() => {
     resetOnboardingPreservingPlan();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  useEffect(() => {
-    setTeamName(teamDetails.name);
-    setTeamSlug(teamDetails.slug);
-    setTeamBio(teamDetails.bio);
-    setTeamLogo(teamBrand.logo || "");
-    if (teamDetails.slug) {
-      setIsSlugManuallyEdited(true);
-    }
-  }, [teamDetails, teamBrand]);
 
   useEffect(() => {
     if (!isSlugManuallyEdited && teamName) {

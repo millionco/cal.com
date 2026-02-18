@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, LazyMotion, domAnimation, m } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { useMemo } from "react";
 
@@ -80,8 +80,9 @@ export const OnboardingCalendarBrowserView = () => {
   );
 
   return (
+    <LazyMotion features={domAnimation}>
     <AnimatePresence mode="wait">
-      <motion.div
+      <m.div
         key={pathname}
         className="bg-default border-muted flex h-full w-full flex-col overflow-hidden rounded-xl border"
         variants={containerVariants}
@@ -103,7 +104,8 @@ export const OnboardingCalendarBrowserView = () => {
         <div className="flex h-full flex-col overflow-hidden">
           <Calendar {...calendarProps} />
         </div>
-      </motion.div>
+      </m.div>
     </AnimatePresence>
+    </LazyMotion>
   );
 };

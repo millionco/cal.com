@@ -98,7 +98,7 @@ export const EventSetupTab = (
       value: number;
       label: string;
     }>
-  >(multipleDurationOptions.filter((mdOpt) => multipleDuration?.includes(mdOpt.value)));
+  >(() => multipleDurationOptions.filter((mdOpt) => multipleDuration?.includes(mdOpt.value)));
   const [defaultDuration, setDefaultDuration] = useState(
     selectedMultipleDuration.find((opt) => opt.value === formMethods.getValues("length")) ?? null
   );

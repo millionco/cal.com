@@ -81,7 +81,7 @@ export function AvailabilitySliderTable(props: { isOrg: boolean }) {
 
 function AvailabilitySliderTableContent(props: { isOrg: boolean }) {
   const tableContainerRef = useRef<HTMLDivElement>(null);
-  const [browsingDate, setBrowsingDate] = useState(dayjs());
+  const [browsingDate, setBrowsingDate] = useState(() => dayjs());
   const [editSheetOpen, setEditSheetOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<SliderUser | null>(null);
   const { searchTerm } = useDataTable();

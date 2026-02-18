@@ -358,12 +358,6 @@ const WebhookForm = (props: {
     }
   }, [isCreating, needsTime, time, timeUnit, formMethods]);
 
-  useEffect(() => {
-    if (changeSecret) {
-      formMethods.unregister("secret", { keepDefaultValue: false });
-    }
-  }, [changeSecret, formMethods]);
-
   const formContent = (
     <Form
       form={formMethods}
@@ -480,6 +474,7 @@ const WebhookForm = (props: {
                         type="button"
                         onClick={() => {
                           setChangeSecret(true);
+                          formMethods.unregister("secret", { keepDefaultValue: false });
                         }}>
                         {t("change_secret")}
                       </Button>
@@ -575,6 +570,8 @@ const WebhookForm = (props: {
                           <div className="stack-y-2">
                             {variables.map(({ name, variable, description }) => (
                               <div
+                                role="button"
+                                tabIndex={0}
                                 key={name}
                                 className="hover:bg-cal-muted cursor-pointer rounded p-2 text-sm transition-colors"
                                 onClick={() => {
@@ -587,6 +584,20 @@ const WebhookForm = (props: {
                                   formMethods.setValue("payloadTemplate", updatedValue, {
                                     shouldDirty: true,
                                   });
+                                }}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter" || e.key === " ") {
+                                    e.preventDefault();
+                                    const currentValue = formMethods.getValues("payloadTemplate") || "{}";
+                                    const updatedValue = insertVariableIntoTemplate(
+                                      currentValue,
+                                      name,
+                                      variable
+                                    );
+                                    formMethods.setValue("payloadTemplate", updatedValue, {
+                                      shouldDirty: true,
+                                    });
+                                  }
                                 }}>
                                 <div className="text-emphasis font-mono">{variable}</div>
                                 <div className="text-muted mt-1 text-xs">{description}</div>

@@ -361,6 +361,8 @@ type RouteActionSelectorProps = {
   fieldIdentifiers?: string[];
 };
 
+const EMPTY_FIELD_IDENTIFIERS: string[] = [];
+
 const RouteActionSelector = ({
   action,
   onActionChange,
@@ -373,7 +375,7 @@ const RouteActionSelector = ({
   customEventTypeSlug = "",
   onCustomEventTypeSlugChange,
   eventTypePrefix = "",
-  fieldIdentifiers = [],
+  fieldIdentifiers = EMPTY_FIELD_IDENTIFIERS,
 }: RouteActionSelectorProps) => {
   const { t } = useLocale();
   return (

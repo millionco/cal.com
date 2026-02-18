@@ -20,13 +20,29 @@ const SliderButton: FC<ComponentProps<"button">> = (props) => {
   );
 };
 
+function SliderItem<T>({
+  item,
+  renderItem,
+}: {
+  item: T;
+  renderItem: (item: T) => JSX.Element;
+}) {
+  return (
+    <li className="glide__slide h-auto pl-0">
+      {renderItem(item)}
+    </li>
+  );
+}
+
+const EMPTY_OPTIONS: Options = {};
+
 export const Slider = <T extends string | unknown>({
   title = "",
   className = "",
   items,
   itemKey = (item) => `${item}`,
   renderItem,
-  options = {},
+  options = EMPTY_OPTIONS,
 }: {
   title?: string;
   className?: string;
@@ -75,11 +91,7 @@ export const Slider = <T extends string | unknown>({
           <ul className="glide__slides">
             {items.map((item) => {
               if (typeof renderItem !== "function") return null;
-              return (
-                <li key={itemKey(item)} className="glide__slide h-auto pl-0">
-                  {renderItem(item)}
-                </li>
-              );
+              return <SliderItem key={itemKey(item)} item={item} renderItem={renderItem} />;
             })}
           </ul>
         </div>

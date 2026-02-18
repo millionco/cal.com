@@ -119,10 +119,18 @@ export const EventDuration = ({
           .filter((dur) => state !== "booking" || dur === selectedDuration)
           .map((duration, index) => (
             <li
+              role="button"
+              tabIndex={0}
               data-testId={`multiple-choice-${duration}mins`}
               data-active={selectedDuration === duration ? "true" : "false"}
               key={index}
               onClick={() => setSelectedDuration(duration)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setSelectedDuration(duration);
+                }
+              }}
               ref={(el) => (itemRefs.current[duration] = el)}
               className={classNames(
                 selectedDuration === duration ? "bg-emphasis" : "hover:text-emphasis",

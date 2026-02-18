@@ -106,7 +106,7 @@ const DisableTwoFactorAuthModal = ({
             {twoFactorLostAccess ? (
               <BackupCode center={false} />
             ) : (
-              <TwoFactor center={false} autoFocus={false} />
+              <TwoFactor center={false} />
             )}
 
             {errorMessage && <p className="mt-1 text-sm text-red-700">{errorMessage}</p>}

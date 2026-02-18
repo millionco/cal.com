@@ -29,8 +29,16 @@ function WorkflowOptionCard(props: WorkflowOptionCardProps) {
 
   return (
     <div
+      role="button"
+      tabIndex={0}
       data-testid={`workflow-option-card-${value}`}
       onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick();
+        }
+      }}
       className={cn(
         `relative flex flex-1 cursor-pointer flex-col rounded-lg border p-4 transition-colors`,
         isSelected ? "border-brand-default" : "border-subtle hover:border-emphasis"

@@ -1,9 +1,9 @@
 "use client";
 
 import type { Table } from "@tanstack/react-table";
-import { forwardRef, useEffect } from "react";
+import { forwardRef } from "react";
 import type { ComponentPropsWithoutRef } from "react";
-import { useState, type Ref, type ChangeEvent } from "react";
+import { type Ref, type ChangeEvent } from "react";
 
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import classNames from "@calcom/ui/classNames";
@@ -37,16 +37,9 @@ interface SearchBarProps {
 function SearchBarComponent({ className }: SearchBarProps, ref: Ref<HTMLInputElement>) {
   const { searchTerm, setSearchTerm } = useDataTable();
   const { t } = useLocale();
-  const [localValue, setLocalValue] = useState(searchTerm);
-
-  useEffect(() => {
-    setLocalValue(searchTerm);
-  }, [searchTerm]);
 
   const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const value = event.target.value;
-    setLocalValue(value);
-    setSearchTerm(value);
+    setSearchTerm(event.target.value);
   };
 
   return (
@@ -54,7 +47,7 @@ function SearchBarComponent({ className }: SearchBarProps, ref: Ref<HTMLInputEle
       ref={ref}
       className={classNames("max-w-48", className)}
       placeholder={t("search")}
-      value={localValue}
+      value={searchTerm}
       onChange={handleSearchChange}
     />
   );

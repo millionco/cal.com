@@ -67,11 +67,11 @@ export default function TeamAvailabilityTimes(props: Props) {
       <div className="max-h-[390px] overflow-scroll">
         {slots.map((slot) => (
           <div key={slot.time.format()} className="flex flex-row items-center ">
-            <a
+            <div
               className="min-w-48 border-brand-default text-bookingdarker  bg-default mb-2 mr-3 block grow rounded-md border py-2 text-center font-medium dark:border-transparent dark:bg-gray-600 "
               data-testid="time">
               {slot.time.tz(props.selectedTimeZone.toString()).format("HH:mm")}
-            </a>
+            </div>
           </div>
         ))}
       </div>

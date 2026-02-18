@@ -529,9 +529,11 @@ export const MemberInvitationModalWithoutMembers = ({
           },
           {
             onSuccess: async (data) => {
-              await utils.viewer.teams.get.invalidate();
-              await utils.viewer.teams.listMembers.invalidate();
-              await utils.viewer.organizations.getMembers.invalidate();
+              await Promise.all([
+                utils.viewer.teams.get.invalidate(),
+                utils.viewer.teams.listMembers.invalidate(),
+                utils.viewer.organizations.getMembers.invalidate(),
+              ]);
               hideInvitationModal();
 
               if (Array.isArray(data.usernameOrEmail)) {

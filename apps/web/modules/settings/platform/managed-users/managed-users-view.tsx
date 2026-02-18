@@ -14,6 +14,34 @@ import Shell from "~/shell/Shell";
 
 type OAuthClientOption = { label: string; value: string };
 
+const ManagedUsersSkeletonLoader = () => {
+  return (
+    <div className="flex">
+      <div className="w-1/4 p-4" />
+      <div className="flex-1 p-6">
+        <SkeletonContainer>
+          <div className="mb-4 flex justify-between">
+            <SkeletonText className="mb-2 h-6 w-1/3" />
+            <SkeletonText className="h-6 w-1/5" />
+          </div>
+          <div className="mb-4">
+            <SkeletonText className="h-8 w-1/2 rounded-md" />
+          </div>
+          <div className="border-subtle flex items-center border-b py-3">
+            <SkeletonText className="h-6 w-1/4" />
+            <SkeletonText className="ml-4 h-6 w-1/5" />
+            <SkeletonText className="ml-4 h-6 w-1/5" />
+          </div>
+
+          <div className="mt-4">
+            <SkeletonText className="mx-auto h-4 w-1/3" />
+          </div>
+        </SkeletonContainer>
+      </div>
+    </div>
+  );
+};
+
 const ManagedUsersView = () => {
   const { t } = useLocale();
   const { data: OAuthClientsQueryData, error, isLoading: isOAuthClientLoading } = useOAuthClients();
@@ -28,34 +56,6 @@ const ManagedUsersView = () => {
   );
 
   const [oAuthClient, setOAuthClient] = useState<OAuthClientOption | null>(oAuthClientOptions[0] || null);
-
-  const ManagedUsersSkeletonLoader = () => {
-    return (
-      <div className="flex">
-        <div className="w-1/4 p-4" />
-        <div className="flex-1 p-6">
-          <SkeletonContainer>
-            <div className="mb-4 flex justify-between">
-              <SkeletonText className="mb-2 h-6 w-1/3" />
-              <SkeletonText className="h-6 w-1/5" />
-            </div>
-            <div className="mb-4">
-              <SkeletonText className="h-8 w-1/2 rounded-md" />
-            </div>
-            <div className="border-subtle flex items-center border-b py-3">
-              <SkeletonText className="h-6 w-1/4" />
-              <SkeletonText className="ml-4 h-6 w-1/5" />
-              <SkeletonText className="ml-4 h-6 w-1/5" />
-            </div>
-
-            <div className="mt-4">
-              <SkeletonText className="mx-auto h-4 w-1/3" />
-            </div>
-          </SkeletonContainer>
-        </div>
-      </div>
-    );
-  };
 
   if (isOAuthClientLoading) {
     return <ManagedUsersSkeletonLoader />;

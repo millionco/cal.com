@@ -3,6 +3,7 @@ import type { IncomingMessage } from "node:http";
 import { dir } from "i18next";
 import type { DocumentContext, DocumentProps } from "next/document";
 import Document, { Head, Html, Main, NextScript } from "next/document";
+import Script from "next/script";
 
 import { IS_PRODUCTION } from "@calcom/lib/constants";
 
@@ -52,19 +53,6 @@ class MyDocument extends Document<Props> {
         dir={newDir}
         style={embedColorScheme ? { colorScheme: embedColorScheme as string } : undefined}>
         <Head>
-          <script
-            id="newLocale"
-            // eslint-disable-next-line react/no-danger
-            // biome-ignore lint/security/noDangerouslySetInnerHtml: Setting locale and theme requires inline script
-            dangerouslySetInnerHTML={{
-              __html: `
-              window.calNewLocale = "${newLocale}";
-              window.calIsDesktopApp = ${isDesktopApp};
-              (${applyTheme.toString()})();
-              (${applyToDesktopClass.toString()})();
-            `,
-            }}
-          />
           <link rel="apple-touch-icon" sizes="180x180" href="/api/logo?type=apple-touch-icon" />
           <link rel="icon" type="image/png" sizes="32x32" href="/api/logo?type=favicon-32" />
           <link rel="icon" type="image/png" sizes="16x16" href="/api/logo?type=favicon-16" />
@@ -73,13 +61,6 @@ class MyDocument extends Document<Props> {
           <meta name="msapplication-TileColor" content="#ff0000" />
           <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F9FAFC" />
           <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1F1F1F" />
-          {!IS_PRODUCTION && process.env.VERCEL_ENV === "preview" && (
-            // eslint-disable-next-line @next/next/no-sync-scripts
-            <script
-              data-project-id="KjpMrKTnXquJVKfeqmjdTffVPf1a6Unw2LZ58iE4"
-              src="https://snippet.meticulous.ai/v1/stagingMeticulousSnippet.js"
-            />
-          )}
         </Head>
 
         <body
@@ -96,6 +77,28 @@ class MyDocument extends Document<Props> {
                 }
               : {}
           }>
+          <Script
+            id="newLocale"
+            strategy="beforeInteractive"
+            // eslint-disable-next-line react/no-danger
+            // biome-ignore lint/security/noDangerouslySetInnerHtml: Setting locale and theme requires inline script
+            dangerouslySetInnerHTML={{
+              __html: `
+              window.calNewLocale = "${newLocale}";
+              window.calIsDesktopApp = ${isDesktopApp};
+              (${applyTheme.toString()})();
+              (${applyToDesktopClass.toString()})();
+            `,
+            }}
+          />
+          {!IS_PRODUCTION && process.env.VERCEL_ENV === "preview" && (
+            <Script
+              id="meticulous"
+              strategy="beforeInteractive"
+              data-project-id="KjpMrKTnXquJVKfeqmjdTffVPf1a6Unw2LZ58iE4"
+              src="https://snippet.meticulous.ai/v1/stagingMeticulousSnippet.js"
+            />
+          )}
           <Main />
           <NextScript />
         </body>

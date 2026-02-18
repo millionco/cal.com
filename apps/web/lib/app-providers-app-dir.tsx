@@ -6,6 +6,7 @@ import type { AppProps as NextAppProps } from "next/app";
 import type { ReadonlyURLSearchParams } from "next/navigation";
 import { usePathname, useSearchParams } from "next/navigation";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
+import { Suspense } from "react";
 
 import DynamicPostHogProvider from "~/ee/posthog/providerDynamic";
 import DynamicPostHogPageView from "~/ee/posthog/pageViewDynamic";
@@ -58,7 +59,7 @@ type CalcomThemeProps = Readonly<{
   isThemeSupported: boolean;
 }>;
 
-const CalcomThemeProvider = (props: CalcomThemeProps) => {
+const CalcomThemeProviderInner = (props: CalcomThemeProps) => {
   // Use namespace of embed to ensure same namespaced embed are displayed with same theme. This allows different embeds on the same website to be themed differently
   // One such example is our Embeds Demo and Testing page at http://localhost:3100
   // Having `getEmbedNamespace` defined on window before react initializes the app, ensures that embedNamespace is available on the first mount and can be used as part of storageKey
@@ -90,6 +91,14 @@ const CalcomThemeProvider = (props: CalcomThemeProps) => {
       )}
       {props.children}
     </ThemeProvider>
+  );
+};
+
+const CalcomThemeProvider = (props: CalcomThemeProps) => {
+  return (
+    <Suspense>
+      <CalcomThemeProviderInner {...props} />
+    </Suspense>
   );
 };
 

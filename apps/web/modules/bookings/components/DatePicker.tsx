@@ -52,9 +52,11 @@ const useMoveToNextMonthOnNoAvailability = ({
   };
 };
 
+const EMPTY_SLOTS: Slots = {};
+
 export const DatePicker = ({
   event,
-  slots = {},
+  slots = EMPTY_SLOTS,
   isLoading,
   classNames,
   scrollToTimeSlots,

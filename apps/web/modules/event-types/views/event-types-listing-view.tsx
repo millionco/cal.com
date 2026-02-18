@@ -57,7 +57,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type React from "react";
 import type { FC } from "react";
-import { createContext, memo, useContext, useEffect, useState } from "react";
+import { Suspense, createContext, memo, useContext, useEffect, useState } from "react";
 import { z } from "zod";
 
 type GetUserEventGroupsResponse = RouterOutputs["viewer"]["eventTypes"]["getUserEventGroups"];
@@ -281,7 +281,7 @@ const Item = ({
 
 const MemoizedItem = memo(Item);
 
-export const InfiniteEventTypeList = ({
+const InfiniteEventTypeListInner = ({
   group,
   readOnly,
   pages,
@@ -900,6 +900,14 @@ export const InfiniteEventTypeList = ({
   );
 };
 
+export const InfiniteEventTypeList = (props: InfiniteEventTypeListProps): JSX.Element => {
+  return (
+    <Suspense>
+      <InfiniteEventTypeListInner {...props} />
+    </Suspense>
+  );
+};
+
 const CreateFirstEventTypeView = ({ slug, searchTerm }: { slug: string; searchTerm?: string }) => {
   const { t } = useLocale();
 
@@ -975,13 +983,15 @@ const EmptyEventTypeList = ({
   );
 };
 
-const InfiniteScrollMain = ({
-  eventTypeGroups,
-  profiles,
-}: {
+type InfiniteScrollMainProps = {
   eventTypeGroups: GetUserEventGroupsResponse["eventTypeGroups"];
   profiles: GetUserEventGroupsResponse["profiles"];
-}) => {
+};
+
+const InfiniteScrollMainInner = ({
+  eventTypeGroups,
+  profiles,
+}: InfiniteScrollMainProps) => {
   const searchParams = useSearchParams();
   const { data } = useTypedQuery(querySchema);
   const orgBranding = useOrgBranding();
@@ -1017,6 +1027,14 @@ const InfiniteScrollMain = ({
       <EventTypeEmbedDialog />
       {searchParams?.get("dialog") === "duplicate" && <DuplicateDialog />}
     </>
+  );
+};
+
+const InfiniteScrollMain = (props: InfiniteScrollMainProps) => {
+  return (
+    <Suspense>
+      <InfiniteScrollMainInner {...props} />
+    </Suspense>
   );
 };
 

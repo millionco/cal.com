@@ -1,7 +1,7 @@
 "use client";
 
 import classNames from "classnames";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, LazyMotion, domAnimation, m } from "framer-motion";
 import { usePathname } from "next/navigation";
 
 import { useOrgBranding } from "@calcom/features/ee/organizations/context/provider";
@@ -102,6 +102,7 @@ export const OnboardingBrowserView = ({
     },
   ];
   return (
+    <LazyMotion features={domAnimation}>
     <div className="bg-default border-subtle hidden h-full w-full flex-col overflow-hidden rounded-l-2xl border-y border-s xl:flex">
       {/* Browser header */}
       <div className="border-subtle bg-default flex min-w-0 shrink-0 items-center gap-3 rounded-t-2xl border-b p-3">
@@ -120,7 +121,7 @@ export const OnboardingBrowserView = ({
       {/* Content */}
       <div className="bg-cal-muted h-full pl-11 pt-11">
         <AnimatePresence mode="wait">
-          <motion.div
+          <m.div
             key={pathname}
             className="bg-default border-muted flex h-full w-full flex-col overflow-hidden rounded-l-xl border-y border-s"
             variants={containerVariants}
@@ -177,9 +178,10 @@ export const OnboardingBrowserView = ({
                 </div>
               ))}
             </div>
-          </motion.div>
+          </m.div>
         </AnimatePresence>
       </div>
     </div>
+    </LazyMotion>
   );
 };

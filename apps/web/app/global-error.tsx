@@ -12,7 +12,7 @@ export const GlobalError: NextPage<ErrorProps> = (props) => {
     Sentry.captureException(props.error);
   }, [props.error]);
   return (
-    <html>
+    <html lang="en">
       <body>
         <CustomError {...props} />
       </body>

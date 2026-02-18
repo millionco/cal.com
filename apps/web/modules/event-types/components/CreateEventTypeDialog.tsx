@@ -64,6 +64,18 @@ const querySchema = z.object({
     .optional(),
 });
 
+const SubmitButton = (isPending: boolean) => {
+  const { t } = useLocale();
+  return (
+    <DialogFooter showDivider>
+      <DialogClose />
+      <Button type="submit" loading={isPending}>
+        {t("continue")}
+      </Button>
+    </DialogFooter>
+  );
+};
+
 export function CreateEventTypeDialog({ profileOptions }: { profileOptions: ProfileOption[] }) {
   const { t } = useLocale();
   const router = useRouter();
@@ -89,17 +101,6 @@ export function CreateEventTypeDialog({ profileOptions }: { profileOptions: Prof
 
   const onErrorMutation = (err: string) => {
     showToast(err, "error");
-  };
-
-  const SubmitButton = (isPending: boolean) => {
-    return (
-      <DialogFooter showDivider>
-        <DialogClose />
-        <Button type="submit" loading={isPending}>
-          {t("continue")}
-        </Button>
-      </DialogFooter>
-    );
   };
 
   const { form, createMutation, isManagedEventType } = useCreateEventType(onSuccessMutation, onErrorMutation);

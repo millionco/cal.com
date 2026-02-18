@@ -279,7 +279,7 @@ function UserListTableContent({ oAuthClientId }: PlatformManagedUsersTableProps)
     }
   }
 
-  const numberOfSelectedRows = useMemo(() => table.getSelectedRowModel().rows.length, [table]);
+  const numberOfSelectedRows = table.getSelectedRowModel().rows.length;
 
   return (
     <>

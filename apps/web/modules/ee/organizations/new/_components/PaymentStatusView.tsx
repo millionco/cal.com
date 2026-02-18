@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 import { useOnboarding } from "@calcom/web/modules/ee/organizations/lib/onboardingStore";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
@@ -9,7 +9,7 @@ import { trpc } from "@calcom/trpc/react";
 import { Button } from "@calcom/ui/components/button";
 import { CheckIcon, XIcon } from "@coss/ui/icons";
 
-const PaymentStatusView = () => {
+const PaymentStatusViewInner = () => {
   const { t } = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -60,6 +60,14 @@ const PaymentStatusView = () => {
         <p className="text-subtle mt-1 text-sm">{t("this_may_take_a_few_seconds")}</p>
       </div>
     </div>
+  );
+};
+
+const PaymentStatusView = () => {
+  return (
+    <Suspense>
+      <PaymentStatusViewInner />
+    </Suspense>
   );
 };
 

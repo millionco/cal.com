@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, LazyMotion, domAnimation, m } from "framer-motion";
 import { usePathname } from "next/navigation";
 
 import { useLocale } from "@calcom/lib/hooks/useLocale";
@@ -160,11 +160,12 @@ export const OnboardingInviteBrowserView = ({
   }
 
   return (
+    <LazyMotion features={domAnimation}>
     <div className="border-subtle bg-cal-muted hidden h-full w-full flex-col overflow-hidden rounded-l-2xl border xl:flex">
       {/* Content */}
       <div className="h-full px-6 pt-6">
         <AnimatePresence mode="wait">
-          <motion.div
+          <m.div
             key={pathname}
             className="flex h-full flex-col"
             variants={containerVariants}
@@ -275,9 +276,10 @@ export const OnboardingInviteBrowserView = ({
                 </div>
               ))}
             </div>
-          </motion.div>
+          </m.div>
         </AnimatePresence>
       </div>
     </div>
+    </LazyMotion>
   );
 };

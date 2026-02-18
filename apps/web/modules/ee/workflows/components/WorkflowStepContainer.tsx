@@ -1,7 +1,7 @@
 import { type TFunction } from "i18next";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import type { Dispatch, SetStateAction } from "react";
-import { useEffect, useRef, useState, useCallback } from "react";
+import { Suspense, useEffect, useRef, useState, useCallback } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { Controller, useWatch } from "react-hook-form";
 import "react-phone-number-input/style.css";
@@ -156,7 +156,7 @@ const getActivePhoneNumbers = (
   );
 };
 
-export default function WorkflowStepContainer(props: WorkflowStepProps) {
+function WorkflowStepContainerInner(props: WorkflowStepProps) {
   const { t, i18n } = useLocale();
   const utils = trpc.useUtils();
   const params = useParams();
@@ -303,7 +303,7 @@ export default function WorkflowStepContainer(props: WorkflowStepProps) {
     name: "trigger",
   });
 
-  const [timeSectionText, setTimeSectionText] = useState(getTimeSectionText(trigger, t));
+  const [timeSectionText, setTimeSectionText] = useState(() => getTimeSectionText(trigger, t));
   const isCreatingAgent = useRef(false);
   const hasAutoCreated = useRef(false);
 
@@ -411,8 +411,8 @@ export default function WorkflowStepContainer(props: WorkflowStepProps) {
     !!step &&
     !!verifiedEmails.find((email: string) => email === form.getValues(`steps.${step.stepNumber - 1}.sendTo`));
 
-  const [numberVerified, setNumberVerified] = useState(getNumberVerificationStatus());
-  const [emailVerified, setEmailVerified] = useState(getEmailVerificationStatus());
+  const [numberVerified, setNumberVerified] = useState(() => getNumberVerificationStatus());
+  const [emailVerified, setEmailVerified] = useState(() => getEmailVerificationStatus());
 
   // eslint-disable-next-line react-hooks/exhaustive-deps -- intentionally only run when verifiedNumbers.length changes
   useEffect(() => setNumberVerified(getNumberVerificationStatus()), [verifiedNumbers.length]);
@@ -889,6 +889,8 @@ export default function WorkflowStepContainer(props: WorkflowStepProps) {
           {stepAgentId && agentData && (
             <div className="bg-cal-muted mt-4 rounded-lg p-4">
               <div
+                role="button"
+                tabIndex={0}
                 className="flex cursor-pointer items-center justify-between"
                 onClick={(e) => {
                   const target = e.target as HTMLElement;
@@ -904,6 +906,17 @@ export default function WorkflowStepContainer(props: WorkflowStepProps) {
                       open: true,
                       activeTab: "outgoingCalls",
                     });
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    if (!props.readOnly) {
+                      setAgentConfigurationSheet({
+                        open: true,
+                        activeTab: "outgoingCalls",
+                      });
+                    }
                   }
                 }}>
                 <div>
@@ -924,7 +937,7 @@ export default function WorkflowStepContainer(props: WorkflowStepProps) {
                     </div>
                   )}
                 </div>
-                <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                <div role="presentation" className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
                   {arePhoneNumbersActive.length > 0 ? (
                     <Dropdown>
                       <DropdownMenuTrigger asChild>
@@ -1805,4 +1818,12 @@ export default function WorkflowStepContainer(props: WorkflowStepProps) {
   }
 
   return <></>;
+}
+
+export default function WorkflowStepContainer(props: WorkflowStepProps) {
+  return (
+    <Suspense>
+      <WorkflowStepContainerInner {...props} />
+    </Suspense>
+  );
 }

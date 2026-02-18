@@ -22,7 +22,7 @@ interface Props {
 
 export default function TeamAvailabilityModal(props: Props) {
   const utils = trpc.useUtils();
-  const [selectedDate, setSelectedDate] = useState(dayjs());
+  const [selectedDate, setSelectedDate] = useState(() => dayjs());
   const [selectedTimeZone, setSelectedTimeZone] = useState<ITimezone>(
     localStorage.getItem("timeOption.preferredTimeZone") || CURRENT_TIMEZONE
   );
@@ -65,7 +65,6 @@ export default function TeamAvailabilityModal(props: Props) {
               <Label className="mt-4">{t("timezone")}</Label>
               <TimezoneSelect
                 id="timeZone"
-                autoFocus
                 value={selectedTimeZone}
                 className="w-64 rounded-md"
                 onChange={(timezone) => setSelectedTimeZone(timezone.value)}

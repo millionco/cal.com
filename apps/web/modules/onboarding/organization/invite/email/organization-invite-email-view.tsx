@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter, useSearchParams } from "next/navigation";
-import React from "react";
+import React, { Suspense } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { z } from "zod";
 
@@ -33,7 +33,7 @@ type FormValues = {
   }[];
 };
 
-export const OrganizationInviteEmailView = ({ userEmail }: OrganizationInviteEmailViewProps) => {
+const OrganizationInviteEmailViewInner = ({ userEmail }: OrganizationInviteEmailViewProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { t } = useLocale();
@@ -207,5 +207,13 @@ export const OrganizationInviteEmailView = ({ userEmail }: OrganizationInviteEma
       <OnboardingInviteBrowserView useOrganizationInvites={true} watchedInvites={form.watch("invites")} />
       <OrganizationCSVUploadModal isOpen={isCSVModalOpen} onClose={() => setIsCSVModalOpen(false)} />
     </OnboardingLayout>
+  );
+};
+
+export const OrganizationInviteEmailView = (props: OrganizationInviteEmailViewProps) => {
+  return (
+    <Suspense>
+      <OrganizationInviteEmailViewInner {...props} />
+    </Suspense>
   );
 };

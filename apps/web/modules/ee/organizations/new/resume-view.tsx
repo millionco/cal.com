@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 
 import { useOnboarding } from "@calcom/web/modules/ee/organizations/lib/onboardingStore";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
@@ -14,7 +14,7 @@ export const LayoutWrapper = ({ children }: { children: React.ReactNode }) => {
   return <OrganizationWizardLayout currentStep={1}>{children}</OrganizationWizardLayout>;
 };
 
-const ResumeOnboardingView = () => {
+const ResumeOnboardingViewInner = () => {
   const { t } = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -105,6 +105,14 @@ const ResumeOnboardingView = () => {
       <SkeletonText className="h-8 w-full" />
       <SkeletonText className="h-4 w-3/4" />
     </SkeletonContainer>
+  );
+};
+
+const ResumeOnboardingView = () => {
+  return (
+    <Suspense>
+      <ResumeOnboardingViewInner />
+    </Suspense>
   );
 };
 

@@ -91,6 +91,7 @@ const Page = async ({ searchParams }: PageProps) => {
 
   const template = WORKFLOW_TEMPLATES[templateWorkflowId as keyof typeof WORKFLOW_TEMPLATES];
 
+  let redirectTarget: string;
   try {
     const workflow: Workflow = await prisma.workflow.create({
       data: {
@@ -116,23 +117,13 @@ const Page = async ({ searchParams }: PageProps) => {
       },
     });
 
-    const redirectUrl = `/workflows/${workflow.id}?autoCreateAgent=true&templateWorkflowId=${templateWorkflowId}`;
-
-    redirect(redirectUrl);
+    redirectTarget = `/workflows/${workflow.id}?autoCreateAgent=true&templateWorkflowId=${templateWorkflowId}`;
   } catch (error) {
-    if (
-      error &&
-      typeof error === "object" &&
-      "digest" in error &&
-      typeof error.digest === "string" &&
-      error.digest.startsWith("NEXT_REDIRECT")
-    ) {
-      throw error;
-    }
-
     console.error("Failed to create Cal.ai workflow:", error);
-    redirect("/workflows?error=failed-to-create-workflow");
+    redirectTarget = "/workflows?error=failed-to-create-workflow";
   }
+
+  redirect(redirectTarget);
 };
 
 export default Page;

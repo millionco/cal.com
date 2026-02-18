@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 
@@ -12,13 +12,10 @@ export interface RoleColorPickerProps {
 
 export default function RoleColorPicker({ value, onChange, disabled }: RoleColorPickerProps) {
   const { t } = useLocale();
-  const [, setCustomColor] = useState(value);
   const colorInputRef = useRef<HTMLInputElement>(null);
 
   const handleCustomColorChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newColor = e.target.value;
-    setCustomColor(newColor);
-    onChange(newColor);
+    onChange(e.target.value);
   };
 
   const handleColorSquareClick = () => {

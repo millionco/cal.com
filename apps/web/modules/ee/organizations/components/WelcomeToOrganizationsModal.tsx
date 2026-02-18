@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { LazyMotion, domAnimation, m } from "framer-motion";
 
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { Button } from "@calcom/ui/components/button";
@@ -30,6 +30,7 @@ export function WelcomeToOrganizationsModal() {
   const RING_STROKE = 1;
 
   return (
+    <LazyMotion features={domAnimation}>
     <Dialog open={isOpen} onOpenChange={(open) => !open && closeModal()}>
       <DialogContent size="default" className="flex max-h-[95vh] flex-col !p-0" enableOverflow>
         <div className="flex flex-1 flex-col overflow-y-auto">
@@ -102,7 +103,7 @@ export function WelcomeToOrganizationsModal() {
                   }
 
                   return (
-                    <motion.div
+                    <m.div
                       key={index}
                       className="from-default to-muted border-subtle absolute flex items-center justify-center rounded-full border bg-gradient-to-b shadow-sm"
                       style={{
@@ -129,7 +130,7 @@ export function WelcomeToOrganizationsModal() {
                         className="text-default"
                         style={{ width: SMALL.icon, height: SMALL.icon }}
                       />
-                    </motion.div>
+                    </m.div>
                   );
                 })}
               </div>
@@ -168,5 +169,6 @@ export function WelcomeToOrganizationsModal() {
         </div>
       </DialogContent>
     </Dialog>
+    </LazyMotion>
   );
 }

@@ -8,7 +8,7 @@ import { showToast } from "@calcom/ui/components/toast";
 import { revalidateTeamsList } from "@calcom/web/app/(use-page-wrapper)/(main-nav)/teams/actions";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter, useSearchParams } from "next/navigation";
-import React, { useEffect } from "react";
+import React, { Suspense, useEffect } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 import { EmailInviteForm } from "~/onboarding/components/EmailInviteForm";
@@ -30,7 +30,7 @@ type FormValues = {
   }[];
 };
 
-export const TeamInviteEmailView = ({ userEmail }: TeamInviteEmailViewProps) => {
+const TeamInviteEmailViewInner = ({ userEmail }: TeamInviteEmailViewProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { t, i18n } = useLocale();
@@ -114,8 +114,7 @@ export const TeamInviteEmailView = ({ userEmail }: TeamInviteEmailViewProps) => 
           i18n.language
         );
         // Invalidate both server-side cache and client-side tRPC cache
-        await revalidateTeamsList();
-        await utils.viewer.teams.list.invalidate();
+        await Promise.all([revalidateTeamsList(), utils.viewer.teams.list.invalidate()]);
         resetOnboardingPreservingPlan();
         router.replace("/teams");
       } catch (error) {
@@ -125,8 +124,7 @@ export const TeamInviteEmailView = ({ userEmail }: TeamInviteEmailViewProps) => 
       }
     } else {
       // No invites, skip to teams page
-      await revalidateTeamsList();
-      await utils.viewer.teams.list.invalidate();
+      await Promise.all([revalidateTeamsList(), utils.viewer.teams.list.invalidate()]);
       resetOnboardingPreservingPlan();
       router.replace("/teams");
     }
@@ -207,5 +205,13 @@ export const TeamInviteEmailView = ({ userEmail }: TeamInviteEmailViewProps) => 
       {/* Right column - Browser view */}
       <OnboardingInviteBrowserView teamName={teamDetails.name} watchedInvites={watchedInvites} />
     </OnboardingLayout>
+  );
+};
+
+export const TeamInviteEmailView = (props: TeamInviteEmailViewProps) => {
+  return (
+    <Suspense>
+      <TeamInviteEmailViewInner {...props} />
+    </Suspense>
   );
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, LazyMotion, domAnimation, m } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useFormContext } from "react-hook-form";
 import type { UseFormReturn } from "react-hook-form";
@@ -165,7 +165,7 @@ function SingleForm({
   };
 
   return (
-    <>
+    <LazyMotion features={domAnimation}>
       <Form form={hookForm} handleSubmit={handleSubmit}>
         <FormActionsProvider
           appUrl={appUrl}
@@ -190,12 +190,12 @@ function SingleForm({
                 !isDesktop && "flex flex-col"
               )}>
               {isDesktop ? (
-                <motion.div
+                <m.div
                   layout
                   className="mx-auto w-full max-w-4xl px-3 lg:px-4 xl:px-0"
                   transition={{ duration: 0.3, ease: "easeInOut" }}>
                   <Page hookForm={hookForm} form={form} appUrl={appUrl} />
-                </motion.div>
+                </m.div>
               ) : (
                 <div className="mx-auto w-full max-w-4xl px-2">
                   <Page hookForm={hookForm} form={form} appUrl={appUrl} />
@@ -203,7 +203,7 @@ function SingleForm({
               )}
               <AnimatePresence>
                 {isTestPreviewOpen && isDesktop ? (
-                  <motion.div
+                  <m.div
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 20 }}
@@ -214,7 +214,7 @@ function SingleForm({
                       isTestPreviewOpen={isTestPreviewOpen}
                       setIsTestPreviewOpen={setIsTestPreviewOpen}
                     />
-                  </motion.div>
+                  </m.div>
                 ) : isTestPreviewOpen ? (
                   <div>
                     <TestFormRenderer
@@ -242,7 +242,7 @@ function SingleForm({
           />
         )}
       </Form>
-    </>
+    </LazyMotion>
   );
 }
 

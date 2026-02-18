@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import type { RouterOutputs } from "@calcom/trpc/react";
@@ -23,7 +24,7 @@ type OrganizationMigrateMembersViewProps = {
   userEmail: string;
 };
 
-export const OrganizationMigrateMembersView = ({ userEmail }: OrganizationMigrateMembersViewProps) => {
+const OrganizationMigrateMembersViewInner = ({ userEmail }: OrganizationMigrateMembersViewProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { t } = useLocale();
@@ -137,5 +138,13 @@ export const OrganizationMigrateMembersView = ({ userEmail }: OrganizationMigrat
         slug={organizationDetails.link}
       />
     </OnboardingLayout>
+  );
+};
+
+export const OrganizationMigrateMembersView = (props: OrganizationMigrateMembersViewProps) => {
+  return (
+    <Suspense>
+      <OrganizationMigrateMembersViewInner {...props} />
+    </Suspense>
   );
 };

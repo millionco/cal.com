@@ -201,6 +201,96 @@ const TeamConditionFields = ({ condition, onChange, teamOptions, isLoading }: Te
   );
 };
 
+const ValueInput = ({
+  selectedAttribute,
+  condition,
+  handleValueChange,
+  handleTextValueChange,
+  handleNumberValueChange,
+  isLoading,
+}: {
+  selectedAttribute: Attribute | undefined;
+  condition: IAttributeCondition;
+  handleValueChange: (
+    selected: MultiValue<{ value: string; label: string }> | SingleValue<{ value: string; label: string }>
+  ) => void;
+  handleTextValueChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  handleNumberValueChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  isLoading?: boolean;
+}) => {
+  const { t } = useLocale();
+
+  if (!selectedAttribute) {
+    return (
+      <div className="text-subtle flex-1 text-sm" style={{ minWidth: "200px" }}>
+        {t("attribute_sync_select_attribute_first")}
+      </div>
+    );
+  }
+
+  const isMulti = isArrayOperator(condition.operator);
+
+  switch (selectedAttribute.type) {
+    case "SINGLE_SELECT":
+    case "MULTI_SELECT": {
+      const valueOptions = selectedAttribute.options.map((opt: { id: string; value: string }) => ({
+        value: opt.id,
+        label: opt.value,
+      }));
+
+      const selectedValues = isMulti
+        ? valueOptions.filter((opt: { value: string; label: string }) =>
+            condition.value.includes(opt.value)
+          )
+        : valueOptions.find((opt: { value: string; label: string }) => condition.value[0] === opt.value);
+
+      return (
+        <div className="flex-1" style={{ minWidth: "200px" }}>
+          <Select
+            size="sm"
+            isMulti={isMulti}
+            value={selectedValues}
+            onChange={handleValueChange}
+            options={valueOptions}
+            isLoading={isLoading}
+            isDisabled={isLoading}
+            placeholder={t("attribute_sync_select_values")}
+            className="w-full"
+          />
+        </div>
+      );
+    }
+
+    case "TEXT":
+      return (
+        <div className="flex-1" style={{ minWidth: "200px" }}>
+          <Input
+            type="text"
+            value={condition.value[0] || ""}
+            onChange={handleTextValueChange}
+            disabled={isLoading}
+            placeholder={t("attribute_sync_enter_text_value")}
+            className="h-7 text-sm"
+          />
+        </div>
+      );
+
+    case "NUMBER":
+      return (
+        <div className="flex-1" style={{ minWidth: "200px" }}>
+          <Input
+            type="number"
+            value={condition.value[0] || ""}
+            onChange={handleNumberValueChange}
+            disabled={isLoading}
+            placeholder={t("attribute_sync_enter_number_value")}
+            className="h-7 text-sm"
+          />
+        </div>
+      );
+  }
+};
+
 interface AttributeConditionFieldsProps {
   condition: IAttributeCondition;
   onChange: (condition: TAttributeSyncRuleCondition) => void;
@@ -294,79 +384,6 @@ const AttributeConditionFields = ({
     });
   };
 
-  // Render value input based on attribute type
-  const renderValueInput = () => {
-    if (!selectedAttribute) {
-      return (
-        <div className="text-subtle flex-1 text-sm" style={{ minWidth: "200px" }}>
-          {t("attribute_sync_select_attribute_first")}
-        </div>
-      );
-    }
-
-    const isMulti = isArrayOperator(condition.operator);
-
-    switch (selectedAttribute.type) {
-      case "SINGLE_SELECT":
-      case "MULTI_SELECT": {
-        const valueOptions = selectedAttribute.options.map((opt: { id: string; value: string }) => ({
-          value: opt.id,
-          label: opt.value,
-        }));
-
-        const selectedValues = isMulti
-          ? valueOptions.filter((opt: { value: string; label: string }) =>
-              condition.value.includes(opt.value)
-            )
-          : valueOptions.find((opt: { value: string; label: string }) => condition.value[0] === opt.value);
-
-        return (
-          <div className="flex-1" style={{ minWidth: "200px" }}>
-            <Select
-              size="sm"
-              isMulti={isMulti}
-              value={selectedValues}
-              onChange={handleValueChange}
-              options={valueOptions}
-              isLoading={isLoading}
-              isDisabled={isLoading}
-              placeholder={t("attribute_sync_select_values")}
-              className="w-full"
-            />
-          </div>
-        );
-      }
-
-      case "TEXT":
-        return (
-          <div className="flex-1" style={{ minWidth: "200px" }}>
-            <Input
-              type="text"
-              value={condition.value[0] || ""}
-              onChange={handleTextValueChange}
-              disabled={isLoading}
-              placeholder={t("attribute_sync_enter_text_value")}
-              className="h-7 text-sm"
-            />
-          </div>
-        );
-
-      case "NUMBER":
-        return (
-          <div className="flex-1" style={{ minWidth: "200px" }}>
-            <Input
-              type="number"
-              value={condition.value[0] || ""}
-              onChange={handleNumberValueChange}
-              disabled={isLoading}
-              placeholder={t("attribute_sync_enter_number_value")}
-              className="h-7 text-sm"
-            />
-          </div>
-        );
-    }
-  };
-
   return (
     <>
       <span className="text-default text-sm">{t("attribute").toLowerCase()}</span>
@@ -393,7 +410,14 @@ const AttributeConditionFields = ({
             isDisabled={isLoading}
           />
 
-          {renderValueInput()}
+          <ValueInput
+            selectedAttribute={selectedAttribute}
+            condition={condition}
+            handleValueChange={handleValueChange}
+            handleTextValueChange={handleTextValueChange}
+            handleNumberValueChange={handleNumberValueChange}
+            isLoading={isLoading}
+          />
         </>
       )}
     </>

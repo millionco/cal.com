@@ -1,3 +1,4 @@
+import type { Dispatch, SetStateAction } from "react";
 import { useCallback, useState } from "react";
 
 import { InstallAppButton } from "@calcom/app-store/InstallAppButton";
@@ -48,6 +49,101 @@ interface AppListProps {
   handleBulkEditDialogToggle: () => void;
 }
 
+const ChildAppCard = ({
+  item,
+  defaultConferencingApp,
+  appCardClassName,
+  appCardMenuClassName,
+  variant,
+  handleUpdateUserDefaultConferencingApp,
+  handleDisconnect,
+  handleConnectDisconnectIntegrationMenuToggle,
+  setBulkUpdateModal,
+  setLocationType,
+}: {
+  item: AppCardApp;
+  defaultConferencingApp: RouterOutputs["viewer"]["apps"]["getUsersDefaultConferencingApp"];
+  appCardClassName?: string;
+  appCardMenuClassName?: string;
+  variant?: AppCategories;
+  handleUpdateUserDefaultConferencingApp: (params: UpdateUsersDefaultConferencingAppParams) => void;
+  handleDisconnect: HandleDisconnect;
+  handleConnectDisconnectIntegrationMenuToggle: () => void;
+  setBulkUpdateModal: Dispatch<SetStateAction<boolean>>;
+  setLocationType: Dispatch<SetStateAction<(EventLocationType & { slug: string }) | undefined>>;
+}) => {
+  const { t } = useLocale();
+  const appSlug = item?.slug;
+  const appIsDefault =
+    appSlug === defaultConferencingApp?.appSlug ||
+    (appSlug === "daily-video" && !defaultConferencingApp?.appSlug);
+  return (
+    <AppListCard
+      key={item.name}
+      description={item.description}
+      title={item.name}
+      logo={item.logo}
+      isDefault={appIsDefault}
+      shouldHighlight
+      slug={item.slug}
+      invalidCredential={item?.invalidCredentialIds ? item.invalidCredentialIds.length > 0 : false}
+      credentialOwner={item?.credentialOwner}
+      className={appCardClassName}
+      actions={
+        !item.credentialOwner?.readOnly ? (
+          <div className="flex justify-end">
+            <Dropdown modal={false}>
+              <DropdownMenuTrigger asChild>
+                <Button StartIcon="ellipsis" variant="icon" color="secondary" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className={appCardMenuClassName}>
+                {!appIsDefault && variant === "conferencing" && (
+                  <DropdownMenuItem>
+                    <DropdownItem
+                      type="button"
+                      color="secondary"
+                      StartIcon="video"
+                      onClick={() => {
+                        const locationType = getLocationFromApp(item?.locationOption?.value ?? "");
+                        if (locationType?.linkType === "static") {
+                          setLocationType({ ...locationType, slug: appSlug });
+                        } else {
+                          handleUpdateUserDefaultConferencingApp({
+                            appSlug,
+                            onSuccessCallback: () => setBulkUpdateModal(true),
+                            onErrorCallback: () => {
+                              return;
+                            },
+                          });
+                        }
+                      }}>
+                      {t("set_as_default")}
+                    </DropdownItem>
+                  </DropdownMenuItem>
+                )}
+                <ConnectOrDisconnectIntegrationMenuItem
+                  credentialId={item.credentialOwner?.credentialId || item.userCredentialIds[0]}
+                  type={item.type}
+                  app={item.slug}
+                  isGlobal={item.isGlobal}
+                  installed
+                  invalidCredentialIds={item.invalidCredentialIds}
+                  handleDisconnect={handleDisconnect}
+                  teamId={item.credentialOwner ? item.credentialOwner?.teamId : undefined}
+                  handleConnectDisconnectIntegrationMenuToggle={
+                    handleConnectDisconnectIntegrationMenuToggle
+                  }
+                />
+              </DropdownMenuContent>
+            </Dropdown>
+          </div>
+        ) : null
+      }>
+      <AppSettings slug={item.slug} />
+    </AppListCard>
+  );
+};
+
 export const AppList = ({
   data,
   handleDisconnect,
@@ -73,84 +169,25 @@ export const AppList = ({
     showToast("Default app updated successfully", "success");
   }, []);
 
-  const ChildAppCard = ({ item }: { item: AppCardApp }) => {
-    const appSlug = item?.slug;
-    const appIsDefault =
-      appSlug === defaultConferencingApp?.appSlug ||
-      (appSlug === "daily-video" && !defaultConferencingApp?.appSlug);
-    return (
-      <AppListCard
-        key={item.name}
-        description={item.description}
-        title={item.name}
-        logo={item.logo}
-        isDefault={appIsDefault}
-        shouldHighlight
-        slug={item.slug}
-        invalidCredential={item?.invalidCredentialIds ? item.invalidCredentialIds.length > 0 : false}
-        credentialOwner={item?.credentialOwner}
-        className={appCardClassName}
-        actions={
-          !item.credentialOwner?.readOnly ? (
-            <div className="flex justify-end">
-              <Dropdown modal={false}>
-                <DropdownMenuTrigger asChild>
-                  <Button StartIcon="ellipsis" variant="icon" color="secondary" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className={appCardMenuClassName}>
-                  {!appIsDefault && variant === "conferencing" && (
-                    <DropdownMenuItem>
-                      <DropdownItem
-                        type="button"
-                        color="secondary"
-                        StartIcon="video"
-                        onClick={() => {
-                          const locationType = getLocationFromApp(item?.locationOption?.value ?? "");
-                          if (locationType?.linkType === "static") {
-                            setLocationType({ ...locationType, slug: appSlug });
-                          } else {
-                            handleUpdateUserDefaultConferencingApp({
-                              appSlug,
-                              onSuccessCallback: () => setBulkUpdateModal(true),
-                              onErrorCallback: () => {
-                                return;
-                              },
-                            });
-                          }
-                        }}>
-                        {t("set_as_default")}
-                      </DropdownItem>
-                    </DropdownMenuItem>
-                  )}
-                  <ConnectOrDisconnectIntegrationMenuItem
-                    credentialId={item.credentialOwner?.credentialId || item.userCredentialIds[0]}
-                    type={item.type}
-                    app={item.slug}
-                    isGlobal={item.isGlobal}
-                    installed
-                    invalidCredentialIds={item.invalidCredentialIds}
-                    handleDisconnect={handleDisconnect}
-                    teamId={item.credentialOwner ? item.credentialOwner?.teamId : undefined}
-                    handleConnectDisconnectIntegrationMenuToggle={
-                      handleConnectDisconnectIntegrationMenuToggle
-                    }
-                  />
-                </DropdownMenuContent>
-              </Dropdown>
-            </div>
-          ) : null
-        }>
-        <AppSettings slug={item.slug} />
-      </AppListCard>
-    );
-  };
-
   const appsWithTeamCredentials = data.items.filter((app) => app.teams.length);
   const cardsForAppsWithTeams = appsWithTeamCredentials.map((app) => {
     const appCards = [];
 
     if (app.userCredentialIds.length) {
-      appCards.push(<ChildAppCard item={app} />);
+      appCards.push(
+        <ChildAppCard
+          item={app}
+          defaultConferencingApp={defaultConferencingApp}
+          appCardClassName={appCardClassName}
+          appCardMenuClassName={appCardMenuClassName}
+          variant={variant}
+          handleUpdateUserDefaultConferencingApp={handleUpdateUserDefaultConferencingApp}
+          handleDisconnect={handleDisconnect}
+          handleConnectDisconnectIntegrationMenuToggle={handleConnectDisconnectIntegrationMenuToggle}
+          setBulkUpdateModal={setBulkUpdateModal}
+          setLocationType={setLocationType}
+        />
+      );
     }
     for (const team of app.teams) {
       if (team) {
@@ -166,6 +203,15 @@ export const AppList = ({
                 readOnly: !team.isAdmin,
               },
             }}
+            defaultConferencingApp={defaultConferencingApp}
+            appCardClassName={appCardClassName}
+            appCardMenuClassName={appCardMenuClassName}
+            variant={variant}
+            handleUpdateUserDefaultConferencingApp={handleUpdateUserDefaultConferencingApp}
+            handleDisconnect={handleDisconnect}
+            handleConnectDisconnectIntegrationMenuToggle={handleConnectDisconnectIntegrationMenuToggle}
+            setBulkUpdateModal={setBulkUpdateModal}
+            setLocationType={setLocationType}
           />
         );
       }
@@ -181,7 +227,24 @@ export const AppList = ({
         {data.items
           .filter((item) => item.invalidCredentialIds)
           .map((item, i) => {
-            if (!item.teams.length) return <ChildAppCard key={i} item={item} />;
+            if (!item.teams.length)
+              return (
+                <ChildAppCard
+                  key={i}
+                  item={item}
+                  defaultConferencingApp={defaultConferencingApp}
+                  appCardClassName={appCardClassName}
+                  appCardMenuClassName={appCardMenuClassName}
+                  variant={variant}
+                  handleUpdateUserDefaultConferencingApp={handleUpdateUserDefaultConferencingApp}
+                  handleDisconnect={handleDisconnect}
+                  handleConnectDisconnectIntegrationMenuToggle={
+                    handleConnectDisconnectIntegrationMenuToggle
+                  }
+                  setBulkUpdateModal={setBulkUpdateModal}
+                  setLocationType={setLocationType}
+                />
+              );
           })}
       </List>
       {locationType && (

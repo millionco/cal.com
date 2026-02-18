@@ -133,7 +133,7 @@ export function NotificationSoundHandler() {
     };
 
     document.addEventListener("click", handleFirstInteraction);
-    document.addEventListener("touchstart", handleFirstInteraction);
+    document.addEventListener("touchstart", handleFirstInteraction, { passive: true });
 
     return () => {
       document.removeEventListener("click", handleFirstInteraction);

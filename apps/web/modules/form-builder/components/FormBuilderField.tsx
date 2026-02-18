@@ -20,8 +20,7 @@ import {
 } from "@calcom/features/form-builder/useShouldBeDisabledDueToPrefill";
 import { getTranslatedConfig as getTranslatedVariantsConfig } from "@calcom/features/form-builder/utils/variantsConfig";
 
-// helper to render markdown label safely
-const renderLabel = (field: Partial<RhfFormField>) => {
+const FieldLabel = ({ field }: { field: Partial<RhfFormField> }) => {
   if (field.labelAsSafeHtml) {
     return (
       // biome-ignore lint/security/noDangerouslySetInnerHtml: Content is sanitized via markdownToSafeHTML
@@ -172,7 +171,7 @@ const WithLabel = ({
           field.label && (
             <div className="mb-2 flex items-center">
               <Label className="mb-0! flex items-center" htmlFor={htmlFor}>
-                {renderLabel(field)}
+                <FieldLabel field={field} />
                 <span className="text-emphasis -mb-1 ml-1 text-sm font-medium leading-none">
                   {!readOnly && field.required ? "*" : ""}
                 </span>

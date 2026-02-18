@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { Badge } from "@calcom/ui/components/badge";
@@ -9,6 +9,11 @@ import EnableTwoFactorModal from "./EnableTwoFactorModal";
 
 const TwoFactorAuthSection = ({ twoFactorEnabled }: { twoFactorEnabled: boolean }) => {
   const [enabled, setEnabled] = useState(twoFactorEnabled);
+  const prevTwoFactorEnabled = useRef(twoFactorEnabled);
+  if (prevTwoFactorEnabled.current !== twoFactorEnabled) {
+    prevTwoFactorEnabled.current = twoFactorEnabled;
+    setEnabled(twoFactorEnabled);
+  }
   const [enableModalOpen, setEnableModalOpen] = useState(false);
   const [disableModalOpen, setDisableModalOpen] = useState(false);
   const { t } = useLocale();

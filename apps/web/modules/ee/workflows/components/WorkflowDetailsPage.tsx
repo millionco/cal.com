@@ -20,7 +20,7 @@ import { useAgentsData } from "@calcom/web/modules/ee/workflows/hooks/useAgentsD
 import { ArrowRightIcon, ZapIcon } from "@coss/ui/icons";
 import { useSearchParams } from "next/navigation";
 import type { Dispatch, SetStateAction } from "react";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import type { UseFormReturn } from "react-hook-form";
 
 import { AddActionDialog } from "./AddActionDialog";
@@ -42,7 +42,7 @@ interface Props {
   permissions: WorkflowPermissions;
 }
 
-export default function WorkflowDetailsPage(props: Props) {
+function WorkflowDetailsPageInner(props: Props) {
   const {
     form,
     workflowId,
@@ -328,5 +328,13 @@ export default function WorkflowDetailsPage(props: Props) {
         actionOptions={transformedActionOptions}
       />
     </>
+  );
+}
+
+export default function WorkflowDetailsPage(props: Props) {
+  return (
+    <Suspense>
+      <WorkflowDetailsPageInner {...props} />
+    </Suspense>
   );
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { localStorage } from "@calcom/lib/webstorage";
@@ -7,22 +7,23 @@ import classNames from "@calcom/ui/classNames";
 type LoginType = "saml" | "google" | "credentials";
 
 export function useLastUsed() {
-  const [lastUsed, setLastUsed] = useState<LoginType>();
+  const [lastUsed, setLastUsedState] = useState<LoginType>();
 
   useEffect(() => {
     const storedValue = localStorage.getItem("last_cal_login");
     if (storedValue) {
-      setLastUsed(storedValue as LoginType);
+      setLastUsedState(storedValue as LoginType);
     }
   }, []);
 
-  useEffect(() => {
-    if (lastUsed) {
-      localStorage.setItem("last_cal_login", lastUsed);
+  const setLastUsed = useCallback((value: LoginType | undefined) => {
+    setLastUsedState(value);
+    if (value) {
+      localStorage.setItem("last_cal_login", value);
     } else {
       localStorage.removeItem("last_cal_login");
     }
-  }, [lastUsed]);
+  }, []);
 
   return [lastUsed, setLastUsed] as const;
 }
